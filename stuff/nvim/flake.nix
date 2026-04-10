@@ -15,22 +15,21 @@
         pkgs = nixpkgs.legacyPackages.${system};
       in
       {
-        packages.default = let 
-            nvimConfig = pkgs.runCommand "nvim-config" {} ''
-              mkdir -p $out/nvim
-              cp -r ${./.}/* $out/nvim/
-            '';
-        in
-        pkgs.symlinkJoin {
-          name = "nvim-custom";
-          paths = [
-            (pkgs.writeShellScriptBin "nvim" ''
-              export XDG_CONFIG_HOME="${nvimConfig}"
-              exec ${pkgs.neovim}/bin/nvim "$@"
-            '')
-            pkgs.neovim
-          ];
-	  meta.mainProgram = "nvim";
+        packages.default = pkgs.symlinkJoin {
+          name = "neovim";
+          paths = [ pkgs.neovim ];
+          nativeBuildInputs = [ pkgs.makeWrapper ];
+          postBuild = ''
+            wrapProgram $out/bin/nvim \
+                --set XDG_CONFIG_HOME "${
+                  pkgs.runCommand "nvim-config" { } ''
+                    mkdir -p $out/nvim
+                    cp -r ${./.}/* $out/nvim/
+                  ''
+                }"
+          '';
+
+          meta.mainProgram = "nvim";
         };
       }
     );
