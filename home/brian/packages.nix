@@ -40,6 +40,8 @@ in
     zoxide
     fzf
     htop
+    ripgrep
+    fd
     libnotify
     nodejs
     claude-code
