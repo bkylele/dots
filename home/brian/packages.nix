@@ -8,19 +8,28 @@ let
   neovimPlugins = with pkgs.vimPlugins; [
     vim-fugitive
     vim-dispatch
-    fzf-vim
+    fzf-lua
     undotree
     nvim-lspconfig
     nvim-surround
     no-neck-pain-nvim
     luasnip
     vim-snippets
+    oil-nvim
+
+    # Linked straight into pack/start, so dependencies must be listed too.
+    codecompanion-nvim
+    plenary-nvim
+    codecompanion-history-nvim
+    codecompanion-spinner-nvim
+    render-markdown-nvim
 
     # Language-specific plugins.
     typst-preview-nvim
     lean-nvim
     Coqtail
     vim-loves-dafny
+
   ];
 
   pythonWithPynvim = pkgs.python3.withPackages (pythonPackages: [
@@ -46,6 +55,8 @@ in
     nodejs
     claude-code
     codex
+    claude-agent-acp
+    codex-acp
     pi-coding-agent
     wl-clipboard # Used by the Kakoune system-clipboard mapping.
     mpv

@@ -38,17 +38,44 @@ vim.keymap.set('i', '<c-s-k>'   , '<c-o><cmd>.move-2<cr>')
 vim.keymap.set('v', '<c-j>'     , ':move\'>+1<cr>gv')
 vim.keymap.set('v', '<c-k>'     , ':move\'<-2<cr>gv')
 
+vim.keymap.set('n', 'gf'     , 'gF', {desc = '"gf" but take into account line number'})
+vim.keymap.set('n', '<c-w><c-f>', '<cmd>vertical wincmd F<cr>', {desc = '"<c-w><c-f>" but split vertically and take into account line number'})
+
 vim.keymap.set('n', 'gyy'       , 'yygcc', { remap = true })
 vim.keymap.set('v', 'gy'        , 'ygvgc', { remap = true })
 
 vim.keymap.set('n', '<leader>pv', '<cmd>Ex<cr>')
-vim.keymap.set('n', '<leader>pf', '<cmd>FZF<cr>',                     { desc = 'Find file' })
-vim.keymap.set('n', '<leader>pp', '<cmd>BLines<cr>',                  { desc = 'Search current file lines' })
--- vim.keymap.set('n', '<leader>ps', ':grep -r "" .<left><left><left>',  { desc = 'Grep in project' })
-vim.keymap.set('n', '<leader>ps', '<cmd>RG<cr>',                      { desc = 'Grep in project' })
-vim.keymap.set('v', '<leader>s' , ':s/',                              { desc = 'Start substitue on current selection'})
+vim.keymap.set('n', '<leader>pf', '<cmd>FzfLua files<cr>',            { desc = 'Find file' })
+vim.keymap.set('n', '<leader>pp', '<cmd>FzfLua blines<cr>',           { desc = 'Search current file lines' })
+vim.keymap.set('n', '<leader>pb', '<cmd>FzfLua buffers<cr>',          { desc = 'Search current file lines' })
+vim.keymap.set('n', '<leader>ps', '<cmd>FzfLua live_grep<cr>',        { desc = 'Grep in project' })
+vim.keymap.set('n', '<leader>pS', 'yiw<cmd>FzfLua live_grep<cr><c-\\><c-n>pa',        { desc = 'Grep in project with word under cursor' })
+vim.keymap.set({'n', 'v'}, '<leader>s' , ':s/',                       { desc = 'Start substitue on current selection'})
 vim.keymap.set('v', '<leader>n' , ':norm ',                           { desc = 'Start norm on current selection'})
 
+-- `<leader>l` toggles a highlight on the current line; `:noh` clears all of them.
+-- Uses extmarks rather than @/ so the nohlsearch package doesn't clear it.
+local line_hl_ns = vim.api.nvim_create_namespace('line-highlight')
+vim.keymap.set('n', '<leader>l', function()
+    local row = vim.fn.line('.') - 1
+    local marks = vim.api.nvim_buf_get_extmarks(0, line_hl_ns, { row, 0 }, { row, -1 }, {})
+    if #marks > 0 then
+        for _, mark in ipairs(marks) do vim.api.nvim_buf_del_extmark(0, line_hl_ns, mark[1]) end
+    else
+        vim.api.nvim_buf_set_extmark(0, line_hl_ns, row, 0, { line_hl_group = 'Search' })
+    end
+end, { desc = 'Toggle highlight on current line' })
+vim.api.nvim_create_autocmd('CmdlineLeave', {
+    pattern = ':',
+    callback = function()
+        if vim.v.event.abort or not vim.fn.getcmdline():match('^%s*noh') then return end
+        for _, buf in ipairs(vim.api.nvim_list_bufs()) do
+            vim.api.nvim_buf_clear_namespace(buf, line_hl_ns, 0, -1)
+        end
+    end,
+})
+
+vim.keymap.set('n', '<leader>L', ':noh<cr>')
 
 
 -- `]q`/`[q` move in quickfix, using `]`/`[` to repeat; any other

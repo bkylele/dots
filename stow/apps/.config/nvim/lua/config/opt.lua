@@ -3,8 +3,10 @@ vim.o.guicursor = ''
 vim.o.number = true
 vim.o.relativenumber = true
 
-vim.o.scrolloff = 8
-vim.o.sidescrolloff = 8
+-- vim.o.scrolloff = 8
+-- vim.o.sidescrolloff = 8
+vim.o.wrap = false
+vim.o.splitright = true
 
 vim.o.tabstop = 4
 vim.o.softtabstop = 4
@@ -57,6 +59,13 @@ vim.api.nvim_create_autocmd("FileType", {
   callback = function()
     vim.bo.formatprg = ", nixfmt - "
   end,
+})
+
+-- filetype for XNU specific files. take out later maybe
+vim.filetype.add({
+  extension = {
+    iig = "cpp",
+  },
 })
 
 vim.api.nvim_create_augroup("custom_close_q", { clear = true })
