@@ -16,9 +16,21 @@
     - snippets
     - magit
     - treesitter
+- qutebrowser
+- auto update
 
+- full tablet support
+    - gestures
+        - multitasking
+        - drag and drop
+    - pen
+    - drawing
+
+- quickshell again?
+- copy celaestia shell, these guys WILL do it better
 
 - separate buggy and wapol (?)
+
 
 # claude tasks
 

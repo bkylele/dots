@@ -77,6 +77,8 @@ in
 
     # Neovim discovers this interpreter and its pynvim module from PATH.
     pythonWithPynvim
+
+    emacs
   ];
 
   # Neovim searches XDG_DATA_DIRS, including the system profile's share/nvim/site.

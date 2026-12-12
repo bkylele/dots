@@ -94,7 +94,7 @@ vim.api.nvim_create_autocmd({ "FileType" }, {
         vim.opt_local.spelllang = "en_us"
 
         -- Word wrapping and formatting
-        vim.opt_local.wrap = true
+        -- vim.opt_local.wrap = true
         vim.opt_local.linebreak = true     -- Break lines at words, not in the middle of characters
         vim.opt_local.breakindent = true   -- Wrapped lines retain the indentation of the first line
 

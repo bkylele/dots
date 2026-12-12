@@ -8,6 +8,8 @@ vim.keymap.set('n', '<c-c>', '<esc>')
 vim.keymap.set('t', '<c-[>', '<c-\\><c-n>')
 vim.keymap.set('i', 'jk', '<esc>')
 
+vim.keymap.set('v', 'v', 'V')
+
 vim.keymap.set('n', '<a-s-o>', '[<space>', { remap = true })
 vim.keymap.set('n', '<a-o>', ']<space>', { remap = true })
 
