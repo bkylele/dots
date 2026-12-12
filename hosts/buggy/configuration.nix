@@ -3,24 +3,12 @@
   pkgs,
   ...
 }:
-let
-  # Keep the upstream bundle immutable and apply the NixOS integration tweak in
-  # the store.  The local `linux_maplestory/` directory is not an input.
-  maplestoryBundle = pkgs.runCommandLocal "linux-maplestory-nixos" { } ''
-    cp -a ${inputs.linux-maplestory}/. "$out"
-    substituteInPlace "$out/install.sh" \
-      --replace-fail \
-        '    --skip-runtime) APPLY_RUNTIME=0; shift ;;' \
-        '    --skip-fkeys) APPLY_FKEYS=0; PERSIST_FKEYS=0; shift ;;
-    --skip-runtime) APPLY_RUNTIME=0; shift ;;'
-  '';
-in
 {
   imports = [
     ./hardware-configuration.nix
     ./hardware-extra.nix
     ../../modules/nixos/surface-ov5693-front-camera.nix
-    ../../home/brian
+    # ../../home/brian
   ];
 
   nix = {
@@ -34,6 +22,20 @@ in
       dates = "weekly";
       options = "--delete-older-than 30d";
     };
+  };
+
+  system.autoUpgrade = {
+    enable = true;
+    flake = "../../flake.nix";
+    operation = "boot";
+    flags = [
+        "--print-build-logs"
+        "--commit-lock-file"
+        "--max-jobs 2"
+        "--cores 2"
+    ];
+    dates = "weekly";
+    randomizedDelaySec = "1d";
   };
 
   boot.loader = {
@@ -55,12 +57,6 @@ in
     }
   ];
 
-  # # systemd-sleep records the swapfile's device and offset in the
-  # # HibernateLocation EFI variable, and the systemd initrd resumes from it.
-  # # This avoids hardcoding resume_offset, which changes whenever the swapfile
-  # # is recreated.
-  # boot.initrd.systemd.enable = true;
-
   networking.hostName = "buggy";
 
   services.openssh.enable = true;
@@ -68,16 +64,27 @@ in
   networking.networkmanager.enable = true;
   hardware.bluetooth.enable = true;
 
-  networking.firewall.allowedUDPPorts = [ 51820 ];
+  # networking.firewall.allowedUDPPorts = [ 51820 ];
 
   i18n.defaultLocale = "en_US.UTF-8";
-  time.timeZone = "America/Denver";
+
+  # Automatically determine timezone based on a geolocation service
+  services.automatic-timezoned.enable = true;
+  # services.geoclue2.geoProviderUrl = "https://api.beacondb.net/v1/geolocate";
+  # time.timeZone = "America/Denver";
 
   environment.sessionVariables = rec {
     XDG_BIN_HOME = "$HOME/.local/bin";
     PATH = [ "${XDG_BIN_HOME}" ];
     HISTFILE = "$HOME/.local/state/.bash_history";
-    TERMINAL = "kitty";
+  };
+
+  users.users.brian = {
+    isNormalUser = true;
+    extraGroups = [
+      "wheel"
+      "networkmanager"
+    ];
   };
 
   fonts.packages = with pkgs; [
@@ -88,98 +95,96 @@ in
     nerd-fonts.jetbrains-mono
   ];
 
-  programs.nix-ld.enable = true;
-  programs.nh.enable = true;
-  programs.git = {
-    enable = true;
-    config = {
-      user = {
-        name = "Brian Le";
-        email = "brian.k.le@proton.me";
-      };
-
-      pull.rebase = true;
-      init.defaultBranch = "main";
-
-      log = {
-        decorate = "short";
-        abbrevCommit = true;
-      };
-
-      url = {
-        "git@github.com:" = {
-          insteadOf = [ "gh:" ];
-        };
-        "https://codeberg.org/" = {
-          insteadOf = [ "cb:" ];
-        };
-      };
-    };
-  };
-  programs.nix-index-database.comma.enable = true;
-  programs.direnv = {
-    enable = true;
-    nix-direnv.enable = true;
-  };
-  programs.firefox.enable = true;
-
-  xdg.terminal-exec = {
-    enable = true;
-    settings = {
-      default = [ "kitty.desktop" ];
-      KDE = [ "kitty.desktop" ];
-    };
+  programs = {
+    nh.enable = true;
+    nix-index-database.comma.enable = true;
+    direnv.enable = true;
+    git.enable = true;
+    firefox.enable = true;
+    steam.enable = true;
+    niri.enable = true;
   };
 
-  programs.steam.enable = true;
-  programs.gamescope.enable = true;
-  programs.fuse.userAllowOther = true;
+  services.displayManager.gdm.enable = true;
+  # services.desktopManager.gnome.enable = true;
+  # services.gnome = {
+  #   core-apps.enable = false;
+  #   core-developer-tools.enable = false;
+  #   games.enable = false;
+  #   gnome-keyring.enable = true;
+  # };
+  # environment.gnome.excludePackages = with pkgs; [
+  #   gnome-tour
+  #   gnome-user-docs
+  # ];
+  # programs.dconf.profiles.user.databases = [
+  #   {
+  #     lockAll = true; # prevents overriding
+  #     settings = {
+  #       "org/gnome/desktop/datetime" = {
+  #         automatic-timezone = true;
+  #       };
+  #       "org/gnome/system/location" = {
+  #         enabled = true;
+  #       };
+  #     };
+  #   }
+  # ];
 
-  # MapleStory itself and its prefix are managed by Steam.  Keep the patch
-  # bundle as a pinned flake input rather than vendoring it in this repository.
-  boot.kernelModules = [ "hid-apple" ];
-  boot.extraModprobeConfig = "options hid_apple fnmode=2";
-  environment.systemPackages = [
-    pkgs.protonup-qt
-    pkgs.protontricks
-    (pkgs.writeShellApplication {
-      name = "maplestory-patch";
-      runtimeInputs = with pkgs; [ coreutils gnugrep procps python3 ];
-      text = ''
-        exec ${maplestoryBundle}/install.sh --skip-fkeys "$@"
-      '';
-    })
-  ];
   nixpkgs.config.allowUnfree = true;
   programs.kdeconnect.enable = true;
 
-  # GUI applications such as XIVLauncher use the freedesktop Secret Service.
-  services.gnome.gnome-keyring.enable = true;
-
-  services.udev.packages = [ pkgs.vial ]; # udev rule for Vial to access keyboard hidraw device
+  # udev rule for Vial to access keyboard hidraw device
+  services.udev.packages = [ pkgs.vial ];
 
   services.keyd = {
     enable = true;
     keyboards.default = {
       ids = [ "*" ];
       settings.main = {
-        capslock = "overload(control, esc)";
+        capslock = "overload(control, esc)"; # capslock -> ctrl
       };
     };
   };
-  services.tailscale.enable = true;
-  # Let brian manage the Tailscale connection without root.
-  services.tailscale.extraSetFlags = [ "--operator=brian" ];
 
-  # User Profiles
-  users.users.brian = {
-    isNormalUser = true;
-    extraGroups = [
-      "wheel"
-      "networkmanager"
-      "input" # MapleStory's Wine DirectInput reads /dev/input/event*.
-    ];
+  services.tailscale = {
+    enable = true;
+    extraSetFlags = [ "--operator=brian" ];
   };
+
+  users.users.brian.packages = with pkgs; [
+    bash
+    kitty
+    neovim-unwrapped
+    emacs
+    bc
+    zoxide
+    fzf
+    htop
+    ripgrep
+    fd
+    nodejs
+    claude-code
+    claude-agent-acp
+    codex
+    codex-acp
+    # wl-clipboard # Used by the Kakoune system-clipboard mapping.
+    # libnotify
+    # mpv
+    # The explicitly selected KDE applications.
+    # kdePackages.dolphin
+    # kdePackages.kate
+    # kdePackages.spectacle
+    qutebrowser
+    xournalpp
+    # stremio-linux-shell # fix
+    # losange # stremio, need to wrap
+    # catppuccin-cursors.mochaDark
+    vial
+    vesktop
+    slack
+    zoom-us
+  ];
 
   # This option defines the first version of NixOS you have installed on this particular machine,
   # and is used to maintain compatibility with application data (e.g. databases) created on older NixOS versions.

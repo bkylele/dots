@@ -10,11 +10,6 @@ PS1='\n[\[\033[1;34m\]\w\[\033[1;37m\]] \[\033[1;31m\]$(git branch --show-curren
 export EDITOR="nvim"
 export TERMINAL="kitty"
 
-function cd() {
-    z $@
-    ls -lvah
-}
-
 alias grep='grep -IHn --color'
 alias ..='cd ..'
 alias ...='cd ../..'
@@ -24,13 +19,10 @@ alias la='ls -lvah'
 alias ll='ls -lvh'
 alias l='la'
 alias vi=$EDITOR
-alias py='python'
-alias bc='bc --mathlib'
 alias open='xdg-open'
 alias vit='vi -c "Git log | only | vert Git"'
 alias vid='vi .'
 alias kssh='kitten +kitten ssh'
-alias lib='cd ~/dox/lib/ && vi readme.md && cd -'
 
 alias bashconf='cd ~/dots/stow/apps/ && vi .bashrc && source .bashrc && cd -'
 alias viconf='cd ~/dots/stow/apps/.config/nvim/ && vi init.lua && cd -'
@@ -42,20 +34,19 @@ eval "$(fzf --bash)"
 eval "$(zoxide init bash)"
 eval "$(direnv hook bash)"
 
+function cd() {
+    z $@
+    la
+}
+
 flake() {
-  if [ ! -e flake.nix ]; then
-    nix flake new -t github:bkylele/dots .
-  else
-    vi flake.nix
-    return
-  fi
+    # Create envrc if it doesn't exist
+    [ ! -e .envrc ] && printf "use flake" > .envrc && direnv allow
 
-  if [ ! -e .envrc ]; then
-    echo "use flake" > .envrc
-    direnv allow
-  fi
+    # Create flake.nix if it doesn't exist
+    [ ! -e flake.nix ] && nix flake new -t github:bkylele/dots .
 
-  vi flake.nix +/cowsay
+    vi flake.nix +/cowsay
 }
 
 unfree() {

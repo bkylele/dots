@@ -10,29 +10,6 @@
       url = "github:nix-community/nix-index-database";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-
-    # Nix packaging of AeroThemePlasma (Windows 7 look for Plasma), pinned in flake.lock.
-    aerothemeplasma-nix = {
-      url = "github:nyakase/aerothemeplasma-nix";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
-    # Plasma 6 widget for controlling Tailscale; built in home/brian/tailscale-widget.nix.
-    tailscale-widget = {
-      url = "github:DeadIndian/tailscale-widget";
-      flake = false;
-    };
-
-    glide = {
-      url = "github:glide-browser/glide.nix";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
-    # MapleStory Proton patch bundle; kept outside this dotfiles repository.
-    linux-maplestory = {
-      url = "github:oldschoola/linux_maplestory";
-      flake = false;
-    };
   };
 
   outputs =
@@ -81,7 +58,6 @@
             ./hosts/buggy/configuration.nix
             nixos-hardware.nixosModules.microsoft-surface-pro-intel
             inputs.nix-index-database.nixosModules.default
-            inputs.aerothemeplasma-nix.nixosModules.aerothemeplasma-nix
           ];
         };
 

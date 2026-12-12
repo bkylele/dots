@@ -7,7 +7,7 @@
   # Suspend when pressing the power
   services.logind.settings.Login.HandlePowerKey = "suspend";
 
-  # Surface GPE/Lid driver to enable wakeup from suspend via the lid.
+  # Disable Surface GPE/Lid driver for wakeup from suspend via lid
   boot.blacklistedKernelModules = [ "surface_gpe" ];
 
   hardware.sensor.iio.enable = true;
@@ -42,19 +42,5 @@
     SUBSYSTEM=="iio", KERNELS=="HID-SENSOR-200041.4.auto", ENV{IIO_SENSOR_PROXY_TYPE}="iio-poll-als"
   '';
 
-  # Give Plasma's tablet settings the Surface device database without replacing
-  # the libwacom dependency of every application on the system.
-  nixpkgs.overlays = [
-    (_final: prev: {
-      kdePackages = prev.kdePackages.overrideScope (
-        _kfinal: kprev: {
-          plasma-desktop = kprev.plasma-desktop.override { libwacom = prev.libwacom-surface; };
-        }
-      );
-    })
-  ];
-
   services.thermald.enable = true;
-  # Plasma uses this for its power-mode controls.
-  services.power-profiles-daemon.enable = true;
 }
