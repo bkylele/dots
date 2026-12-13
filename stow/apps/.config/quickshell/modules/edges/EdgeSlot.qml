@@ -1,0 +1,383 @@
+pragma ComponentBehavior: Bound
+
+import QtQuick
+import Quickshell
+import qs.config
+import qs.theme
+import qs.components
+import qs.services
+
+Item {
+    id: root
+
+    required property string edge
+    required property EdgeConfig cfg
+    required property ShellScreen screen
+
+    readonly property bool horizontal: edge === "top" || edge === "bottom"
+    readonly property var pillEntries: cfg.pill.filter(entry => {
+        const id = Registry.entryId(entry);
+        return (id !== "notifications" || Config.notifications.enabled)
+            && (!cfg.cyclePill || id !== "battery" || Battery.available);
+    })
+    readonly property bool hasPill: pillEntries.length > 0
+    readonly property bool screenBusy: !!screen && Panels.selection?.screen === screen.name
+    readonly property string target: screenBusy && Panels.edgeOf(Panels.selection.id) === edge ? Panels.selection.id : ""
+    readonly property string primaryPanel: cfg.panels.find(id => Panels.edgeOf(id) === edge) ?? ""
+    readonly property Panel panel: panelLoader.item
+
+    property string loadedId: ""
+    property int pillIndex: 0
+    property bool previewRequested: false
+    property bool expanded: false
+    property bool retiring: false
+    property bool contentReady: false
+    property bool retainingHover: false
+
+    readonly property bool hovered: stripHover.hovered || pillHover.hovered
+    readonly property bool preview: previewRequested && hasPill && !screenBusy && !Lock.locked
+    readonly property bool landingOnPill: preview || (retiring && target !== "")
+    readonly property int geometryDuration: expanded || retiring ? Theme.anim.slow : Theme.anim.normal
+
+    readonly property Item strip: stripArea
+    readonly property Item corridor: preview ? hoverArea : null
+    readonly property Item morphItem: morph
+
+    readonly property real pillW: horizontal ? Math.max(Theme.size.pill, pillGrid.implicitWidth, cycleWidth) + Theme.spacing.md * 2 : Theme.size.pill
+    readonly property real pillH: horizontal ? Theme.size.pill : Math.max(Theme.size.pill, pillGrid.implicitHeight, cycleHeight) + Theme.spacing.md * 2
+    readonly property real cycleWidth: Math.max(0, ...cycleContent.children.map(item => item.implicitWidth))
+    readonly property real cycleHeight: Math.max(0, ...cycleContent.children.map(item => item.implicitHeight))
+    readonly property real pillX: horizontal ? along(width, pillW) : hug(width, pillW)
+    readonly property real pillY: horizontal ? hug(height, pillH) : along(height, pillH)
+
+    readonly property real panelW: Math.min(width, panel?.implicitWidth ?? pillW)
+    readonly property real panelH: Math.min(height, panel?.implicitHeight ?? pillH)
+    readonly property bool centered: panel?.placement === "center"
+    readonly property real panelX: centered ? (width - panelW) / 2 : horizontal ? along(width, panelW) : hug(width, panelW)
+    readonly property real panelY: panel?.verticalPosition >= 0
+        ? Math.max(0, Math.min(height - panelH, height * panel.verticalPosition - panelH / 2))
+        : centered ? (height - panelH) / 2 : horizontal ? hug(height, panelH) : along(height, panelH)
+
+    function along(total: real, size: real): real {
+        switch (cfg.align) {
+        case "start": return Math.min(Theme.spacing.xl, Math.max(0, total - size));
+        case "end": return Math.max(0, total - size - Theme.spacing.xl);
+        default: return (total - size) / 2;
+        }
+    }
+
+    function hug(total: real, size: real): real {
+        return edge === "top" || edge === "left" ? cfg.margin : total - size - cfg.margin;
+    }
+
+    function offscreen(total: real, size: real): real {
+        return edge === "top" || edge === "left" ? -size : total;
+    }
+
+    onTargetChanged: sync()
+    onPillEntriesChanged: {
+        if (pillIndex >= pillEntries.length)
+            pillIndex = 0;
+    }
+    Component.onCompleted: sync()
+
+    function sync(): void {
+        if (expanded && target !== loadedId) {
+            if (target === "" && hovered)
+                retainHover();
+            retiring = true;
+            expanded = false;
+            contentReady = false;
+            panel?.closing();
+            openTimer.stop();
+            retireTimer.restart();
+        }
+        if (target === "" || expanded || (retiring && target !== loadedId))
+            return;
+        if (!load(target))
+            return;
+        retireTimer.stop();
+        retiring = false;
+        expanded = true;
+        if (Theme.anim.enabled)
+            openTimer.restart();
+        else
+            Qt.callLater(finishOpening);
+    }
+
+    function load(id: string): bool {
+        if (loadedId === id && panel)
+            return true;
+        panelLoader.setSource(Registry.panelUrl(id), { screen: root.screen, edge: root.edge });
+        if (panelLoader.status === Loader.Ready && panel) {
+            loadedId = id;
+            return true;
+        }
+        console.warn(`EdgeSlot: can't open panel "${id}" from ${Registry.panelUrl(id)}`);
+        panelLoader.source = "";
+        loadedId = "";
+        Qt.callLater(() => {
+            if (root.target === id)
+                Panels.close();
+        });
+        return false;
+    }
+
+    function finishOpening(): void {
+        if (expanded) {
+            contentReady = true;
+            panel?.opened();
+        }
+    }
+
+    function finishClosing(): void {
+        retiring = false;
+        panelLoader.source = "";
+        loadedId = "";
+        sync();
+    }
+
+    function revealTemporarily(): void {
+        if (hasPill && !screenBusy && !Lock.locked) {
+            previewRequested = true;
+            touchTimer.restart();
+        }
+    }
+
+    function activatePill(button: int): void {
+        if (!preview)
+            return;
+        if (cfg.cyclePill && button === Qt.LeftButton) {
+            if (pillEntries.length > 1)
+                pillIndex = (pillIndex + 1) % pillEntries.length;
+        } else if (primaryPanel) {
+            Panels.open(primaryPanel, screen.name);
+        }
+    }
+
+    function containsEdgePoint(x: real, y: real): bool {
+        return containsPoint(stripArea, x, y) || containsPoint(hoverArea, x, y);
+    }
+
+    function containsPoint(area: Item, x: real, y: real): bool {
+        return x >= area.x && x < area.x + area.width && y >= area.y && y < area.y + area.height;
+    }
+
+    function retainHover(): void {
+        if (hasPill) {
+            retainingHover = true;
+            previewRequested = true;
+            hideTimer.stop();
+        }
+    }
+
+    function releaseHover(): void {
+        if (retainingHover) {
+            retainingHover = false;
+            if (!hovered)
+                hideTimer.restart();
+        }
+    }
+
+    // The trigger and the hover corridor stay in place throughout the morph.
+    // A moving visual surface must not change the hover target under the mouse.
+    onHoveredChanged: {
+        if (hovered) {
+            previewRequested = true;
+            hideTimer.stop();
+        } else if (!retainingHover) {
+            hideTimer.restart();
+        }
+    }
+
+    Connections {
+        target: Panels
+
+        function onPeekRequested(edge: string, screenName: string): void {
+            if (edge === root.edge && screenName === root.screen.name)
+                root.revealTemporarily();
+        }
+    }
+
+    Connections {
+        target: Lock
+
+        function onLockedChanged(): void {
+            if (Lock.locked) {
+                root.releaseHover();
+                root.previewRequested = false;
+                touchTimer.stop();
+            }
+        }
+    }
+
+    Timer {
+        id: hideTimer
+
+        interval: Config.edges.hideDelay
+        onTriggered: {
+            if (!root.hovered && !root.retainingHover && !touchTimer.running)
+                root.previewRequested = false;
+        }
+    }
+
+    Timer {
+        id: touchTimer
+
+        interval: Config.edges.touchTimeout
+        onTriggered: {
+            if (!root.hovered && !root.retainingHover)
+                root.previewRequested = false;
+        }
+    }
+
+    Timer {
+        id: openTimer
+        interval: Theme.anim.slow
+        onTriggered: root.finishOpening()
+    }
+
+    Timer {
+        id: retireTimer
+        interval: Theme.anim.slow
+        onTriggered: root.finishClosing()
+    }
+
+    Item {
+        id: stripArea
+
+        readonly property int length: Math.min(root.cfg.triggerLength, root.horizontal ? root.width : root.height)
+        readonly property int thickness: root.hasPill && !Lock.locked ? root.cfg.triggerThickness : 0
+
+        x: root.horizontal ? root.along(root.width, length) : (root.edge === "left" ? 0 : root.width - thickness)
+        y: root.horizontal ? (root.edge === "top" ? 0 : root.height - thickness) : root.along(root.height, length)
+        width: root.horizontal ? length : thickness
+        height: root.horizontal ? thickness : length
+
+        HoverHandler { id: stripHover }
+
+        MouseArea {
+            anchors.fill: parent
+            enabled: !root.screenBusy
+            onClicked: root.revealTemporarily()
+        }
+    }
+
+    Item {
+        id: hoverArea
+
+        x: root.horizontal || root.edge === "right" ? root.pillX : 0
+        y: !root.horizontal || root.edge === "bottom" ? root.pillY : 0
+        width: root.horizontal ? root.pillW : root.pillW + root.cfg.margin
+        height: root.horizontal ? root.pillH + root.cfg.margin : root.pillH
+
+        HoverHandler {
+            id: pillHover
+            enabled: root.hasPill && !Lock.locked
+        }
+    }
+
+    StyledRect {
+        id: morph
+
+        x: root.expanded ? root.panelX : root.horizontal || root.landingOnPill ? root.pillX : root.offscreen(root.width, root.pillW)
+        y: root.expanded ? root.panelY : !root.horizontal || root.landingOnPill ? root.pillY : root.offscreen(root.height, root.pillH)
+        width: root.expanded ? root.panelW : root.pillW
+        height: root.expanded ? root.panelH : root.pillH
+        radius: root.expanded ? Math.min(root.panel?.radius ?? Theme.radius.xl, Math.min(root.panelW, root.panelH) / 2) : Math.min(root.pillW, root.pillH) / 2
+        color: root.expanded ? root.panel?.background ?? Theme.color.background : Theme.color.surface
+        clip: true
+
+        Behavior on x { Anim { duration: root.geometryDuration } }
+        Behavior on y { Anim { duration: root.geometryDuration } }
+        Behavior on width { Anim { duration: root.geometryDuration } }
+        Behavior on height { Anim { duration: root.geometryDuration } }
+        Behavior on radius { Anim { duration: root.geometryDuration } }
+
+        MouseArea {
+            anchors.fill: parent
+            enabled: root.expanded || root.preview
+            acceptedButtons: Qt.LeftButton | Qt.RightButton
+            cursorShape: root.preview ? Qt.PointingHandCursor : Qt.ArrowCursor
+            onClicked: mouse => root.activatePill(mouse.button)
+            onPressAndHold: mouse => {
+                if (root.preview && root.cfg.cyclePill)
+                    root.activatePill(Qt.RightButton);
+                else
+                    mouse.accepted = false;
+            }
+        }
+
+        Item {
+            anchors.fill: parent
+            opacity: root.preview ? 1 : 0
+            visible: opacity > 0
+
+            Behavior on opacity { Anim { duration: Theme.anim.fast } }
+
+            Grid {
+                id: pillGrid
+
+                anchors.centerIn: parent
+                columns: root.horizontal ? Math.max(1, root.pillEntries.length) : 1
+                spacing: Theme.spacing.md
+                horizontalItemAlignment: Grid.AlignHCenter
+                verticalItemAlignment: Grid.AlignVCenter
+
+                Repeater {
+                    model: root.cfg.cyclePill ? [] : root.pillEntries
+
+                    EntryLoader {
+                        required property var modelData
+                        entry: modelData
+                        folder: "modules/edges/pills"
+                        context: ({ screen: root.screen, edge: root.edge })
+                    }
+                }
+            }
+
+            Item {
+                id: cycleContent
+
+                anchors.fill: parent
+
+                Repeater {
+                    model: root.cfg.cyclePill ? root.pillEntries : []
+
+                    EntryLoader {
+                        required property var modelData
+                        required property int index
+
+                        anchors.centerIn: parent
+                        opacity: index === root.pillIndex ? 1 : 0
+                        visible: opacity > 0
+                        entry: modelData
+                        folder: "modules/edges/pills"
+                        context: ({ screen: root.screen, edge: root.edge })
+
+                        Behavior on opacity { Anim { duration: Theme.anim.fast } }
+                    }
+                }
+            }
+        }
+
+        Item {
+            // Keep controls at the panel's final coordinates while the
+            // background bounds move and clip the outgoing content.
+            x: root.panelX - morph.x
+            y: root.panelY - morph.y
+            width: root.panelW
+            height: root.panelH
+            opacity: root.contentReady ? 1 : 0
+            visible: opacity > 0 || root.contentReady
+            enabled: root.contentReady
+
+            Behavior on opacity { Anim { duration: Theme.anim.fast } }
+
+            Loader {
+                id: panelLoader
+                anchors.fill: parent
+            }
+        }
+    }
+}

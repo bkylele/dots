@@ -1,0 +1,408 @@
+# Quickshell 0.3.2 API (generated from the installed qmltypes by tools/qmltypes.js; trust this over memory)
+
+### Quickshell.Bluetooth/BluetoothAdapter  (base: QObject, uncreatable)
+  props: name:QString(ro), enabled:bool, state:BluetoothAdapterState::Enum(ro), discoverable:bool, discoverableTimeout:uint, discovering:bool, pairable:bool, pairableTimeout:uint, devices:UntypedObjectModel(ro), adapterId:QString(ro), dbusPath:QString(ro)
+### Quickshell.Bluetooth/BluetoothAdapterState  (base: QObject, singleton, uncreatable)
+  methods: toString(state:BluetoothAdapterState::Enum)
+  enums: Enum{Disabled,Enabled,Enabling,Disabling,Blocked}
+### Quickshell.Bluetooth/BluetoothDevice  (base: QObject, uncreatable)
+  props: address:QString(ro), name:QString, deviceName:QString(ro), icon:QString(ro), state:BluetoothDeviceState::Enum(ro), connected:bool, paired:bool(ro), bonded:bool(ro), pairing:bool(ro), trusted:bool, blocked:bool, wakeAllowed:bool, batteryAvailable:bool(ro), battery:double(ro), adapter:BluetoothAdapter(ro), dbusPath:QString(ro)
+  methods: connect(), disconnect(), pair(), cancelPair(), forget()
+### Quickshell.Bluetooth/BluetoothDeviceState  (base: QObject, singleton, uncreatable)
+  methods: toString(state:BluetoothDeviceState::Enum)
+  enums: Enum{Disconnected,Connected,Disconnecting,Connecting}
+### Quickshell.Bluetooth/Bluetooth  (base: QObject, singleton, uncreatable)
+  props: defaultAdapter:BluetoothAdapter(ro), adapters:UntypedObjectModel(ro), devices:UntypedObjectModel(ro)
+### Quickshell.DBusMenu/DBusMenuHandle  (base: QObject, uncreatable)
+  props: menu:DBusMenuItem(ro)
+### Quickshell.DBusMenu/DBusMenuItem  (base: QsMenuEntry, uncreatable)
+  props: menuHandle:DBusMenu(ro)
+  methods: sendOpened(), sendClosed(), sendTriggered(), updateLayout()
+  signals: layoutUpdated()
+### Quickshell.Hyprland._FocusGrab/HyprlandFocusGrab  (base: QObject)
+  props: active:bool, windows:QObjectList
+  signals: cleared()
+### Quickshell.Hyprland._GlobalShortcuts/GlobalShortcut  (base: PostReloadHook)
+  props: pressed:bool(ro), appid:QString, name:QString, description:QString, triggerDescription:QString
+  signals: pressed(), released()
+### Quickshell.Hyprland._Ipc/HyprlandEvent  (base: QObject, uncreatable)
+  props: name:QString(ro), data:QString(ro)
+  methods: parse(argumentCount:int)
+### Quickshell.Hyprland._Ipc/Hyprland  (base: QObject, singleton, uncreatable)
+  props: usingLua:bool(ro), requestSocketPath:QString(ro), eventSocketPath:QString(ro), focusedMonitor:HyprlandMonitor(ro), focusedWorkspace:HyprlandWorkspace(ro), activeToplevel:HyprlandToplevel(ro), monitors:UntypedObjectModel(ro), workspaces:UntypedObjectModel(ro), toplevels:UntypedObjectModel(ro)
+  methods: dispatch(request:QString), monitorFor(screen:QuickshellScreenInfo), refreshMonitors(), refreshWorkspaces(), refreshToplevels()
+  signals: rawEvent(event)
+### Quickshell.Hyprland._Ipc/HyprlandMonitor  (base: QObject, uncreatable)
+  props: id:int(ro), name:QString(ro), description:QString(ro), x:int(ro), y:int(ro), width:int(ro), height:int(ro), scale:double(ro), lastIpcObject:QVariantMap(ro), activeWorkspace:HyprlandWorkspace(ro), focused:bool(ro)
+### Quickshell.Hyprland._Ipc/HyprlandToplevel  (base: QObject, uncreatable)
+  props: address:QString(ro), handle:HyprlandToplevel(ro), wayland:Toplevel(ro), title:QString(ro), activated:bool(ro), urgent:bool(ro), lastIpcObject:QVariantMap(ro), workspace:HyprlandWorkspace(ro), monitor:HyprlandMonitor(ro)
+### Quickshell.Hyprland._Ipc/HyprlandWorkspace  (base: QObject, uncreatable)
+  props: address:QString(ro), id:int(ro), name:QString(ro), active:bool(ro), focused:bool(ro), urgent:bool(ro), hasFullscreen:bool(ro), lastIpcObject:QVariantMap(ro), monitor:HyprlandMonitor(ro), toplevels:UntypedObjectModel(ro)
+  methods: updateUrgent(), activate()
+### Quickshell.Hyprland._SurfaceExtensions/HyprlandWindow  (base: QObject, uncreatable)
+  props: opacity:double, visibleMask:PendingRegion
+  methods: updateVisibleMask()
+### Quickshell.I3._Ipc/I3Event  (base: QObject, uncreatable)
+  props: type:QString(ro), data:QString(ro)
+### Quickshell.I3._Ipc/I3IpcListener  (base: PostReloadHook)
+  props: subscriptions:QString[]
+  signals: ipcEvent(event)
+### Quickshell.I3._Ipc/I3  (base: QObject, singleton, uncreatable)
+  props: socketPath:QString(ro), focusedWorkspace:I3Workspace(ro), focusedMonitor:I3Monitor(ro), monitors:UntypedObjectModel(ro), workspaces:UntypedObjectModel(ro)
+  methods: dispatch(request:QString), refreshMonitors(), refreshWorkspaces(), findWorkspaceByName(name:QString), findMonitorByName(name:QString), monitorFor(screen:QuickshellScreenInfo)
+  signals: rawEvent(event), connected()
+### Quickshell.I3._Ipc/I3Monitor  (base: QObject, uncreatable)
+  props: id:int(ro), name:QString(ro), power:bool(ro), activeWorkspace:I3Workspace(ro), focusedWorkspace:I3Workspace(ro), x:int(ro), y:int(ro), width:int(ro), height:int(ro), scale:double(ro), focused:bool(ro), lastIpcObject:QVariantMap(ro)
+### Quickshell.I3._Ipc/I3Workspace  (base: QObject, uncreatable)
+  props: id:int(ro), name:QString(ro), number:int(ro), num:int(ro), urgent:bool(ro), active:bool(ro), focused:bool(ro), monitor:I3Monitor(ro), lastIpcObject:QVariantMap(ro)
+  methods: activate()
+### Quickshell.Io/DataStream  (base: QObject, uncreatable)
+  props: parser:DataStreamParser
+### Quickshell.Io/DataStreamParser  (base: QObject, uncreatable)
+  signals: read(data)
+### Quickshell.Io/Process  (base: PostReloadHook)
+  props: running:bool, processId:QVariant(ro), command:QString[], workingDirectory:QString, environment:QVariantHash, clearEnvironment:bool, stdout:DataStreamParser, stderr:DataStreamParser, stdinEnabled:bool
+  methods: exec(command:QString), exec(context:qs::io::process::ProcessContext), signal(signal:int), write(data:QString), startDetached()
+  signals: started(), exited(exitCode,exitStatus)
+### Quickshell.Io/Socket  (base: DataStream)
+  props: connected:bool, path:QString
+  methods: write(data:QString), flush()
+  signals: error(error)
+### Quickshell.Io/SocketServer  (base: Reloadable)
+  props: active:bool, path:QString, handler:QQmlComponent
+### Quickshell.Io/SplitParser  (base: DataStreamParser)
+  props: splitMarker:QString
+### Quickshell.Io/StdioCollector  (base: DataStreamParser)
+  props: text:QString(ro), data:QByteArray(ro), waitForEnd:bool
+  signals: streamFinished()
+### Quickshell.Io/FileViewInternal  (base: QObject)
+  props: blockWrites:bool, atomicWrites:bool, watchChanges:bool, adapter:FileViewAdapter, __path:QString, __text:QString(ro), __data:QByteArray(ro), __preload:bool, loaded:bool(ro), __blockLoading:bool, __blockAllReads:bool, __printErrors:bool
+  methods: operationFinished(), waitForJob(), reload(), writeAdapter(), setData(data:QByteArray), setText(text:QString)
+  signals: loaded(), loadFailed(error), saved(), saveFailed(error), adapterUpdated()
+### Quickshell.Io/FileViewAdapter  (base: QObject, uncreatable)
+  signals: adapterUpdated()
+### Quickshell.Io/FileViewError  (base: QObject, singleton, uncreatable)
+  methods: toString(value:qs::io::FileViewError::Enum)
+  enums: Enum{Success,Unknown,FileNotFound,PermissionDenied,NotAFile}
+### Quickshell.Io/JsonAdapter  (base: FileViewAdapter)
+### Quickshell.Io/JsonObject  (base: QObject)
+### Quickshell.Io/IpcHandler  (base: PostReloadHook)
+  props: enabled:bool, target:QString
+### Quickshell.Io/processContext  (base: )
+  props: command:QString[], environment:QVariantHash, clearEnvironment:bool, workingDirectory:QString, unbindStdout:bool
+### Quickshell.Networking/ConnectionFailReason  (base: QObject, singleton, uncreatable)
+  methods: toString(reason:ConnectionFailReason::Enum)
+  enums: Enum{Unknown,NoSecrets,WifiClientDisconnected,WifiClientFailed,WifiAuthTimeout,WifiNetworkLost}
+### Quickshell.Networking/ConnectionState  (base: QObject, singleton, uncreatable)
+  methods: toString(state:ConnectionState::Enum)
+  enums: Enum{Unknown,Connecting,Connected,Disconnecting,Disconnected}
+### Quickshell.Networking/DeviceType  (base: QObject, singleton, uncreatable)
+  methods: toString(type:DeviceType::Enum)
+  enums: Enum{None,Wifi,Wired}
+### Quickshell.Networking/Network  (base: QObject, uncreatable)
+  props: name:QString(ro), device:NetworkDevice(ro), nmSettings:QList<NMSettings*>(ro), connected:bool(ro), known:bool(ro), state:ConnectionState::Enum(ro), stateChanging:bool(ro)
+  methods: connect(), connectWithSettings(settings:NMSettings), disconnect(), forget()
+  signals: connectionFailed(reason), requestConnect(), requestConnectWithSettings(settings), requestDisconnect(), requestForget()
+### Quickshell.Networking/NetworkBackendType  (base: QObject, singleton, uncreatable)
+  methods: toString(type:NetworkBackendType::Enum)
+  enums: Enum{None,NetworkManager}
+### Quickshell.Networking/NetworkConnectivity  (base: QObject, singleton, uncreatable)
+  methods: toString(conn:NetworkConnectivity::Enum)
+  enums: Enum{Unknown,None,Portal,Limited,Full}
+### Quickshell.Networking/NetworkDevice  (base: QObject, uncreatable)
+  props: type:DeviceType::Enum(ro), name:QString(ro), networks:UntypedObjectModel(ro), address:QString(ro), connected:bool(ro), state:Enum(ro), nmManaged:bool, autoconnect:bool
+  methods: disconnect()
+  signals: requestDisconnect(), requestSetAutoconnect(autoconnect), requestSetNmManaged(managed)
+### Quickshell.Networking/Networking  (base: QObject, singleton, uncreatable)
+  props: devices:UntypedObjectModel(ro), backend:Enum(ro), wifiEnabled:bool, wifiHardwareEnabled:bool(ro), canCheckConnectivity:bool(ro), connectivityCheckEnabled:bool, connectivity:Enum(ro)
+  methods: checkConnectivity()
+### Quickshell.Networking/WifiDevice  (base: NetworkDevice, uncreatable)
+  props: scannerEnabled:bool, mode:WifiDeviceMode::Enum(ro)
+### Quickshell.Networking/WifiDeviceMode  (base: QObject, singleton, uncreatable)
+  methods: toString(mode:WifiDeviceMode::Enum)
+  enums: Enum{AdHoc,Station,AccessPoint,Mesh,Unknown}
+### Quickshell.Networking/WifiNetwork  (base: Network, uncreatable)
+  props: signalStrength:double(ro), security:WifiSecurityType::Enum(ro)
+  methods: connectWithPsk(psk:QString)
+  signals: requestConnectWithPsk(psk)
+### Quickshell.Networking/WifiSecurityType  (base: QObject, singleton, uncreatable)
+  methods: toString(type:WifiSecurityType::Enum)
+  enums: Enum{Wpa3SuiteB192,Sae,Wpa2Eap,Wpa2Psk,WpaEap,WpaPsk,StaticWep,DynamicWep,Leap,Owe,Open,Unknown}
+### Quickshell.Networking/WiredDevice  (base: NetworkDevice, uncreatable)
+  props: network:Network(ro), linkSpeed:uint(ro), hasLink:bool(ro)
+### Quickshell/BoundComponent  (base: QQuickItem)
+  props: item:QObject(ro), sourceComponent:QQmlComponent, source:QString, bindValues:bool, implicitWidth:double(ro), implicitHeight:double(ro)
+  methods: updateSize(), updateImplicitSize()
+  signals: loaded()
+### Quickshell/box  (base: )
+  props: x:int, y:int, w:int, h:int, width:int, height:int
+  methods: Box(rect:QRect), Box(rect:QPoint), Box(rect:QRectF), Box(rect:QPointF)
+### Quickshell/ColorQuantizer  (base: QObject)
+  props: colors:QColor[](ro), source:QUrl, depth:double, imageRect:QRect, rescaleSize:double
+  methods: operationFinished(result:QColor)
+### Quickshell/DesktopAction  (base: QObject, uncreatable)
+  props: id:QString, name:QString, icon:QString, execString:QString, command:QString[]
+  methods: execute()
+### Quickshell/DesktopEntries  (base: QObject, singleton, uncreatable)
+  props: applications:UntypedObjectModel(ro)
+  methods: byId(id:QString), heuristicLookup(name:QString)
+### Quickshell/DesktopEntry  (base: QObject, uncreatable)
+  props: id:QString, name:QString, genericName:QString, startupClass:QString, noDisplay:bool, comment:QString, icon:QString, execString:QString, command:QString[], workingDirectory:QString, runInTerminal:bool, categories:QString[], keywords:QString[], actions:QList<DesktopAction*>(ro)
+  methods: execute()
+### Quickshell/EasingCurve  (base: QObject)
+  props: curve:QEasingCurve
+  methods: valueAt(x:double), interpolate(x:double,a:double,b:double), interpolate(x:double,a:QPointF,b:QPointF), interpolate(x:double,a:QRectF,b:QRectF)
+### Quickshell/Edges  (base: , uncreatable)
+  enums: Enum{None,Top,Left,Right,Bottom}
+### Quickshell/ElapsedTimer  (base: QObject)
+  methods: elapsed(), restart(), elapsedMs(), restartMs(), elapsedNs(), restartNs()
+### Quickshell/Intersection  (base: , uncreatable)
+  enums: Enum{Combine,Subtract,Intersect,Xor}
+### Quickshell/LazyLoader  (base: Reloadable)
+  props: item:QObject(ro), loading:bool, active:bool, activeAsync:bool, component:QQmlComponent, source:QString
+### Quickshell/margins  (base: )
+  props: left:int, right:int, top:int, bottom:int
+### Quickshell/ObjectComparison  (base: , uncreatable)
+  enums: Enum{Identity,Structure}
+### Quickshell/Region  (base: QObject)
+  props: shape:RegionShape::Enum, intersection:Intersection::Enum, item:QQuickItem, x:int, y:int, width:int, height:int, radius:int, topLeftRadius:int, topRightRadius:int, bottomLeftRadius:int, bottomRightRadius:int, regions:PendingRegion[](ro)
+  signals: changed()
+### Quickshell/PersistentProperties  (base: Reloadable)
+  signals: loaded(), reloaded()
+### Quickshell/PopupAdjustment  (base: , uncreatable)
+  enums: Enum{None,SlideX,SlideY,Slide,FlipX,FlipY,Flip,ResizeX,ResizeY,Resize,All}
+### Quickshell/PopupAnchor  (base: QObject, uncreatable)
+  props: window:QObject, item:QQuickItem, rect:Box, margins:Margins, edges:Edges::Flags, gravity:Edges::Flags, adjustment:PopupAdjustment::Flags
+  methods: updateAnchor()
+  signals: anchoring()
+### Quickshell/Quickshell  (base: QObject, singleton, uncreatable)
+  props: processId:int(ro), instanceId:QString(ro), shellId:QString(ro), appId:QString(ro), launchTime:QDateTime(ro), screens:QuickshellScreenInfo[](ro), shellDir:QString(ro), configDir:QString(ro), shellRoot:QString(ro), workingDirectory:QString, watchFiles:bool, clipboardText:QString, dataDir:QString(ro), stateDir:QString(ro), cacheDir:QString(ro)
+  methods: reload(hard:bool), env(variable:QString), execDetached(command:QString), execDetached(context:qs::io::process::ProcessContext), iconPath(icon:QString), iconPath(icon:QString,check:bool), iconPath(icon:QString,fallback:QString), hasThemeIcon(icon:QString), shellPath(path:QString), configPath(path:QString), dataPath(path:QString), statePath(path:QString), cachePath(path:QString), inhibitReloadPopup(), hasVersion(major:int,minor:int,features:QStringList), hasVersion(major:int,minor:int), hasQtVersion(major:int,minor:int)
+  signals: lastWindowClosed(), reloadCompleted(), reloadFailed(errorString)
+### Quickshell/ShellScreen  (base: QObject, uncreatable)
+  props: name:QString(ro), model:QString(ro), serialNumber:QString(ro), x:int(ro), y:int(ro), width:int(ro), height:int(ro), physicalPixelDensity:double(ro), logicalPixelDensity:double(ro), devicePixelRatio:double(ro), orientation:Qt::ScreenOrientation(ro), primaryOrientation:Qt::ScreenOrientation(ro)
+  methods: screenDestroyed(), toString()
+### Quickshell/QuickshellSettings  (base: QObject, uncreatable)
+  props: workingDirectory:QString, watchFiles:bool
+  signals: lastWindowClosed()
+### Quickshell/RegionShape  (base: , uncreatable)
+  enums: Enum{Rect,Ellipse}
+### Quickshell/Scope  (base: Reloadable)
+  props: children:QObject[](ro)
+### Quickshell/Reloadable  (base: QObject, uncreatable)
+  props: reloadableId:QString
+### Quickshell/Retainable  (base: QObject, uncreatable)
+  props: retained:bool(ro)
+  methods: lock(), unlock(), forceUnlock()
+  signals: dropped(), aboutToDestroy()
+### Quickshell/RetainableLock  (base: QObject)
+  props: object:QObject, locked:bool, retained:bool(ro)
+  signals: dropped(), aboutToDestroy()
+### Quickshell/ScriptModel  (base: QAbstractListModel)
+  props: values:QJSValue[], objectProp:QString, comparisonMode:ObjectComparison::Enum
+### Quickshell/ShellRoot  (base: ReloadPropagator)
+  props: settings:QuickshellSettings(ro)
+### Quickshell/Singleton  (base: ReloadPropagator)
+### Quickshell/SystemClock  (base: QObject)
+  props: enabled:bool, precision:SystemClock::Enum, date:QDateTime(ro), hours:uint(ro), minutes:uint(ro), seconds:uint(ro)
+  enums: Enum{Hours,Minutes,Seconds}
+### Quickshell/TransformWatcher  (base: QObject)
+  props: a:QQuickItem, b:QQuickItem, commonParent:QQuickItem, transform:QObject(ro)
+  methods: recalcChains(), itemDestroyed(), aDestroyed(), bDestroyed()
+### Quickshell/ObjectModel  (base: QAbstractListModel, uncreatable)
+  props: values:QObjectList(ro)
+  methods: indexOf(object:QObject)
+  signals: objectInsertedPre(object,index), objectInsertedPost(object,index), objectRemovedPre(object,index), objectRemovedPost(object,index)
+### Quickshell/Variants  (base: Reloadable)
+  props: delegate:QQmlComponent, model:QVariant, instances:QObject[](ro)
+### Quickshell/QsMenuAnchor  (base: QObject)
+  props: anchor:PopupAnchor(ro), menu:QsMenuHandle, visible:bool(ro)
+  methods: open(), close()
+  signals: opened(), closed()
+### Quickshell/QsMenuButtonType  (base: QObject, singleton, uncreatable)
+  methods: toString(value:qs::menu::QsMenuButtonType::Enum)
+  enums: Enum{None,CheckBox,RadioButton}
+### Quickshell/QsMenuEntry  (base: QsMenuHandle, uncreatable)
+  props: isSeparator:bool(ro), enabled:bool(ro), text:QString(ro), icon:QString(ro), buttonType:Enum(ro), checkState:Qt::CheckState(ro), hasChildren:bool(ro)
+  methods: display(parentWindow:QObject,relativeX:int,relativeY:int)
+  signals: triggered(), opened(), closed()
+### Quickshell/QsMenuHandle  (base: QObject, uncreatable)
+### Quickshell/QsMenuOpener  (base: QObject)
+  props: menu:QsMenuHandle, children:UntypedObjectModel(ro)
+### Quickshell.Services.Greetd/Greetd  (base: QObject, singleton, uncreatable)
+  props: available:bool(ro), state:GreetdState::Enum(ro), user:QString(ro)
+  methods: createSession(user:QString), cancelSession(), respond(response:QString), launch(command:QString), launch(command:QString,environment:QString), launch(command:QString,environment:QString,quit:bool)
+  signals: authMessage(message,error,responseRequired,echoResponse), authFailure(message), readyToLaunch(), launched(), error(error)
+### Quickshell.Services.Greetd/GreetdState  (base: QObject, singleton, uncreatable)
+  methods: toString(value:GreetdState::Enum)
+  enums: Enum{Inactive,Authenticating,ReadyToLaunch,Launching,Launched}
+### Quickshell.Services.Mpris/MprisLoopState  (base: QObject, singleton, uncreatable)
+  methods: toString(status:qs::service::mpris::MprisLoopState::Enum)
+  enums: Enum{None,Track,Playlist}
+### Quickshell.Services.Mpris/MprisPlaybackState  (base: QObject, singleton, uncreatable)
+  methods: toString(status:qs::service::mpris::MprisPlaybackState::Enum)
+  enums: Enum{Stopped,Playing,Paused}
+### Quickshell.Services.Mpris/MprisPlayer  (base: QObject, uncreatable)
+  props: canControl:bool(ro), canPlay:bool(ro), canPause:bool(ro), canTogglePlaying:bool(ro), canSeek:bool(ro), canGoNext:bool(ro), canGoPrevious:bool(ro), canQuit:bool(ro), canRaise:bool(ro), canSetFullscreen:bool(ro), identity:QString(ro), desktopEntry:QString(ro), dbusName:QString(ro), position:double, positionSupported:bool(ro), length:double(ro), lengthSupported:bool(ro), volume:double, volumeSupported:bool(ro), metadata:QVariantMap(ro), uniqueId:uint(ro), trackTitle:QString(ro), trackArtist:QString(ro), trackArtists:QString(ro), trackAlbum:QString(ro), trackAlbumArtist:QString(ro), trackArtUrl:QString(ro), playbackState:Enum, isPlaying:bool, loopState:Enum, loopSupported:bool(ro), rate:double, minRate:double(ro), maxRate:double(ro), shuffle:bool, shuffleSupported:bool(ro), fullscreen:bool, supportedUriSchemes:QString[](ro), supportedMimeTypes:QString[](ro)
+  methods: raise(), quit(), openUri(uri:QString), next(), previous(), seek(offset:double), play(), pause(), stop(), togglePlaying()
+  signals: ready()
+### Quickshell.Services.Mpris/Mpris  (base: QObject, singleton, uncreatable)
+  props: players:UntypedObjectModel(ro)
+### Quickshell.Services.Notifications/Notification  (base: QObject, uncreatable)
+  props: id:uint(ro), tracked:bool, lastGeneration:bool(ro), expireTimeout:double(ro), appName:QString(ro), appIcon:QString(ro), summary:QString(ro), body:QString(ro), urgency:Enum(ro), actions:QList<qs::service::notifications::NotificationAction*>(ro), hasActionIcons:bool(ro), resident:bool(ro), transient:bool(ro), desktopEntry:QString(ro), image:QString(ro), hasInlineReply:bool(ro), inlineReplyPlaceholder:QString(ro), hints:QVariantMap(ro)
+  methods: expire(), dismiss(), sendInlineReply(replyText:QString)
+  signals: closed(reason)
+### Quickshell.Services.Notifications/NotificationAction  (base: QObject, uncreatable)
+  props: identifier:QString(ro), text:QString(ro)
+  methods: invoke()
+### Quickshell.Services.Notifications/NotificationCloseReason  (base: QObject, singleton, uncreatable)
+  methods: toString(value:qs::service::notifications::NotificationCloseReason::Enum)
+  enums: Enum{Expired,Dismissed,CloseRequested}
+### Quickshell.Services.Notifications/NotificationServer  (base: PostReloadHook)
+  props: keepOnReload:bool, persistenceSupported:bool, bodySupported:bool, bodyMarkupSupported:bool, bodyHyperlinksSupported:bool, bodyImagesSupported:bool, actionsSupported:bool, actionIconsSupported:bool, imageSupported:bool, inlineReplySupported:bool, trackedNotifications:UntypedObjectModel(ro), extraHints:QString[]
+  signals: notification(notification)
+### Quickshell.Services.Notifications/NotificationUrgency  (base: QObject, singleton, uncreatable)
+  methods: toString(value:qs::service::notifications::NotificationUrgency::Enum)
+  enums: Enum{Low,Normal,Critical}
+### Quickshell.Services.Pam/PamContext  (base: QObject)
+  props: active:bool, config:QString, configDirectory:QString, user:QString, message:QString(ro), messageIsError:bool(ro), responseRequired:bool(ro), responseVisible:bool(ro)
+  methods: start(), abort(), respond(response:QString)
+  signals: completed(result), error(error), pamMessage()
+### Quickshell.Services.Pam/PamError  (base: QObject, singleton, uncreatable)
+  methods: toString(value:PamError::Enum)
+  enums: Enum{StartFailed,TryAuthFailed,InternalError}
+### Quickshell.Services.Pam/PamResult  (base: QObject, singleton, uncreatable)
+  methods: toString(value:PamResult::Enum)
+  enums: Enum{Success,Failed,Error,MaxTries}
+### Quickshell.Services.Pipewire/Pipewire  (base: QObject, singleton, uncreatable)
+  props: nodes:UntypedObjectModel(ro), links:UntypedObjectModel(ro), linkGroups:UntypedObjectModel(ro), defaultAudioSink:PwNodeIface(ro), defaultAudioSource:PwNodeIface(ro), preferredDefaultAudioSink:PwNodeIface, preferredDefaultAudioSource:PwNodeIface, ready:bool(ro)
+### Quickshell.Services.Pipewire/PwAudioChannel  (base: QObject, singleton, uncreatable)
+  methods: toString(value:qs::service::pipewire::PwAudioChannel::Enum)
+  enums: Enum{Unknown,NA,Mono,FrontCenter,FrontLeft,FrontRight,FrontLeftCenter,FrontRightCenter,FrontLeftWide,FrontRightWide,FrontCenterHigh,FrontLeftHigh,FrontRightHigh,LowFrequencyEffects,LowFrequencyEffects2,LowFrequencyEffectsLeft,LowFrequencyEffectsRight,SideLeft,SideRight,RearCenter,RearLeft,RearRight,RearLeftCenter,RearRightCenter,TopCenter,TopFrontCenter,TopFrontLeft,TopFrontRight,TopFrontLeftCenter,TopFrontRightCenter,TopSideLeft,TopSideRight,TopRearCenter,TopRearLeft,TopRearRight,BottomCenter,BottomLeftCenter,BottomRightCenter,AuxRangeStart,AuxRangeEnd,CustomRangeStart}
+### Quickshell.Services.Pipewire/PwLinkGroup  (base: QObject, uncreatable)
+  props: target:PwNodeIface(ro), source:PwNodeIface(ro), state:Enum(ro)
+### Quickshell.Services.Pipewire/PwLink  (base: PwObjectIface, uncreatable)
+  props: id:uint(ro), target:PwNodeIface(ro), source:PwNodeIface(ro), state:PwLinkState::Enum(ro)
+### Quickshell.Services.Pipewire/PwLinkState  (base: QObject, singleton, uncreatable)
+  methods: toString(value:qs::service::pipewire::PwLinkState::Enum)
+  enums: Enum{Error,Unlinked,Init,Negotiating,Allocating,Paused,Active}
+### Quickshell.Services.Pipewire/PwNodeAudio  (base: QObject, uncreatable)
+  props: muted:bool, volume:float, channels:Enum[](ro), volumes:float[]
+### Quickshell.Services.Pipewire/PwNode  (base: PwObjectIface, uncreatable)
+  props: id:uint(ro), name:QString(ro), description:QString(ro), nickname:QString(ro), isSink:bool(ro), isStream:bool(ro), type:Flags(ro), properties:QVariantMap(ro), audio:PwNodeAudioIface(ro), ready:bool(ro)
+### Quickshell.Services.Pipewire/PwNodeLinkTracker  (base: QObject)
+  props: node:PwNodeIface, linkGroups:PwLinkGroupIface[](ro)
+### Quickshell.Services.Pipewire/PwNodePeakMonitor  (base: QObject)
+  props: node:PwNodeIface, enabled:bool, peaks:float[](ro), peak:float(ro), channels:Enum[](ro)
+### Quickshell.Services.Pipewire/PwNodeType  (base: QObject, singleton, uncreatable)
+  methods: toString(type:qs::service::pipewire::PwNodeType::Flags)
+  enums: Flag{Untracked,Audio,Video,Stream,Source,Sink,AudioSink,AudioSource,AudioDuplex,AudioOutStream,AudioInStream,VideoSource,VideoSink}
+### Quickshell.Services.Pipewire/PwObjectTracker  (base: QObject)
+  props: objects:QObjectList
+  methods: objectDestroyed(object:QObject)
+### Quickshell.Services.Polkit/AuthFlow  (base: QObject, uncreatable)
+  props: message:QString(ro), iconName:QString(ro), actionId:QString(ro), cookie:QString(ro), identities:QList<Identity*>(ro), selectedIdentity:Identity, isResponseRequired:bool(ro), inputPrompt:QString(ro), responseVisible:bool(ro), supplementaryMessage:QString(ro), supplementaryIsError:bool(ro), isCompleted:bool(ro), isSuccessful:bool(ro), isCancelled:bool(ro), failed:bool(ro)
+  methods: request(message:QString,echo:bool), completed(gainedAuthorization:bool), showError(message:QString), showInfo(message:QString), submit(value:QString), cancelAuthenticationRequest()
+  signals: authenticationSucceeded(), authenticationFailed(), authenticationRequestCancelled()
+### Quickshell.Services.Polkit/PolkitAgent  (base: QObject)
+  props: path:QString, isRegistered:bool(ro), isActive:bool(ro), flow:AuthFlow(ro)
+  signals: authenticationRequestStarted()
+### Quickshell.Services.SystemTray/SystemTray  (base: QObject, singleton, uncreatable)
+  props: items:UntypedObjectModel(ro)
+### Quickshell.Services.SystemTray/Category  (base: , uncreatable)
+  enums: Enum{Hardware,SystemServices,ApplicationStatus,Communications}
+### Quickshell.Services.SystemTray/Status  (base: , uncreatable)
+  enums: Enum{Passive,Active,NeedsAttention}
+### Quickshell.Services.SystemTray/SystemTrayItem  (base: QObject, uncreatable)
+  props: id:QString(ro), title:QString(ro), status:Enum(ro), category:Enum(ro), icon:QString(ro), tooltipTitle:QString(ro), tooltipDescription:QString(ro), hasMenu:bool(ro), menu:DBusMenuHandle(ro), onlyMenu:bool(ro)
+  methods: activate(), secondaryActivate(), scroll(delta:int,horizontal:bool), display(parentWindow:QObject,relativeX:int,relativeY:int)
+  signals: ready()
+### Quickshell.Services.UPower/PerformanceDegradationReason  (base: QObject, singleton, uncreatable)
+  methods: toString(reason:qs::service::upower::PerformanceDegradationReason::Enum)
+  enums: Enum{None,LapDetected,HighTemperature}
+### Quickshell.Services.UPower/PowerProfile  (base: QObject, singleton, uncreatable)
+  methods: toString(profile:qs::service::upower::PowerProfile::Enum)
+  enums: Enum{PowerSaver,Balanced,Performance}
+### Quickshell.Services.UPower/powerProfileHold  (base: , uncreatable)
+  props: profile:Enum, applicationId:QString, reason:QString
+### Quickshell.Services.UPower/PowerProfiles  (base: QObject, singleton, uncreatable)
+  props: profile:Enum, hasPerformanceProfile:bool(ro), degradationReason:Enum(ro), holds:PowerProfileHold[](ro)
+### Quickshell.Services.UPower/UPowerDevice  (base: QObject, uncreatable)
+  props: type:Enum(ro), powerSupply:bool(ro), energy:double(ro), energyCapacity:double(ro), changeRate:double(ro), timeToEmpty:double(ro), timeToFull:double(ro), percentage:double(ro), isPresent:bool(ro), state:Enum(ro), healthPercentage:double(ro), healthSupported:bool(ro), iconName:QString(ro), isLaptopBattery:bool(ro), nativePath:QString(ro), model:QString(ro), ready:bool(ro)
+### Quickshell.Services.UPower/UPowerDeviceState  (base: QObject, singleton, uncreatable)
+  methods: toString(status:qs::service::upower::UPowerDeviceState::Enum)
+  enums: Enum{Unknown,Charging,Discharging,Empty,FullyCharged,PendingCharge,PendingDischarge}
+### Quickshell.Services.UPower/UPowerDeviceType  (base: QObject, singleton, uncreatable)
+  methods: toString(type:qs::service::upower::UPowerDeviceType::Enum)
+  enums: Enum{Unknown,LinePower,Battery,Ups,Monitor,Mouse,Keyboard,Pda,Phone,MediaPlayer,Tablet,Computer,GamingInput,Pen,Touchpad,Modem,Network,Headset,Speakers,Headphones,Video,OtherAudio,RemoteControl,Printer,Scanner,Camera,Wearable,Toy,BluetoothGeneric}
+### Quickshell.Services.UPower/UPower  (base: QObject, singleton, uncreatable)
+  props: displayDevice:UPowerDevice(ro), devices:UntypedObjectModel(ro), onBattery:bool(ro)
+### Quickshell.Wayland._BackgroundEffect/BackgroundEffect  (base: QObject, uncreatable)
+  props: blurRegion:PendingRegion
+  methods: updateBlurRegion()
+### Quickshell.Wayland._IdleInhibitor/IdleInhibitor  (base: QObject)
+  props: enabled:bool, window:QObject
+### Quickshell.Wayland._IdleNotify/IdleMonitor  (base: PostReloadHook)
+  props: enabled:bool, timeout:double, respectInhibitors:bool, isIdle:bool(ro)
+### Quickshell.Wayland/WlSessionLock  (base: Reloadable)
+  props: locked:bool, secure:bool(ro), surface:QQmlComponent
+  methods: unlock()
+### Quickshell.Wayland/WlSessionLockSurface  (base: Reloadable)
+  props: contentItem:QQuickItem(ro), visible:bool(ro), width:int(ro), height:int(ro), screen:QuickshellScreenInfo(ro), color:QColor, data:QObject[](ro)
+### Quickshell.Wayland._Screencopy/ScreencopyView  (base: QQuickItem)
+  props: captureSource:QObject, paintCursor:bool, live:bool, hasContent:bool(ro), sourceSize:QSize(ro), constraintSize:QSizeF
+  methods: destroyContextWithUpdate(), captureFrame()
+  signals: stopped()
+### Quickshell.Wayland._ShortcutsInhibitor/ShortcutInhibitor  (base: QObject)
+  props: enabled:bool, window:QObject, active:bool(ro)
+  signals: cancelled()
+### Quickshell.Wayland._ToplevelManagement/Toplevel  (base: QObject, uncreatable)
+  props: appId:QString(ro), title:QString(ro), parent:Toplevel(ro), activated:bool(ro), screens:QList<QuickshellScreenInfo*>(ro), maximized:bool, minimized:bool, fullscreen:bool
+  methods: activate(), close(), fullscreenOn(screen:QuickshellScreenInfo), setRectangle(window:QObject,rect:QRect), unsetRectangle()
+  signals: closed()
+### Quickshell.Wayland._ToplevelManagement/ToplevelManager  (base: QObject, singleton, uncreatable)
+  props: toplevels:UntypedObjectModel(ro), activeToplevel:Toplevel(ro)
+### Quickshell.Wayland._WlrLayerShell/WlrKeyboardFocus  (base: , uncreatable)
+  enums: Enum{None,Exclusive,OnDemand}
+### Quickshell.Wayland._WlrLayerShell/WlrLayer  (base: , uncreatable)
+  enums: Enum{Background,Bottom,Top,Overlay}
+### Quickshell.Wayland._WlrLayerShell/WlrLayershell  (base: ProxyWindowBase)
+  props: layer:Enum, namespace:QString, keyboardFocus:Enum, anchors:Anchors, exclusiveZone:int, exclusionMode:ExclusionMode::Enum, margins:Margins, aboveWindows:bool, focusable:bool
+  methods: updateAutoExclusion()
+### Quickshell.Widgets/clippingRectangleBorder  (base: , uncreatable)
+  props: color:QColor, pixelAligned:bool, width:int
+### Quickshell.Widgets/MarginWrapperManager  (base: WrapperManager)
+  props: margin:double, extraMargin:double, topMargin:double, bottomMargin:double, leftMargin:double, rightMargin:double, resizeChild:bool, implicitWidth:double, implicitHeight:double
+  methods: setWrapperImplicitWidth(), setWrapperImplicitHeight()
+### Quickshell.Widgets/WrapperManager  (base: QObject)
+  props: child:QQuickItem, wrapper:QQuickItem
+### Quickshell.WindowManager/ScreenProjection  (base: WindowsetProjection, uncreatable)
+### Quickshell.WindowManager/WindowManager  (base: QObject, singleton, uncreatable)
+  props: windowsets:QList<Windowset*>(ro), windowsetProjections:QList<WindowsetProjection*>(ro)
+  methods: screenProjection(screen:QuickshellScreenInfo)
+### Quickshell.WindowManager/Windowset  (base: QObject, uncreatable)
+  props: id:QString(ro), name:QString(ro), coordinates:int[](ro), active:bool(ro), projection:WindowsetProjection(ro), shouldDisplay:bool(ro), urgent:bool(ro), canActivate:bool(ro), canDeactivate:bool(ro), canRemove:bool(ro), canSetProjection:bool(ro)
+  methods: activate(), deactivate(), remove(), setProjection(projection:WindowsetProjection)
+### Quickshell.WindowManager/WindowsetProjection  (base: QObject, uncreatable)
+  props: screens:QList<QuickshellScreenInfo*>(ro), windowsets:QList<Windowset*>(ro)
+### Quickshell._Window/panelAnchors  (base: )
+  props: left:bool, right:bool, top:bool, bottom:bool
+### Quickshell._Window/ExclusionMode  (base: , uncreatable)
+  enums: Enum{Normal,Ignore,Auto}
+### Quickshell._Window/FloatingWindow  (base: WindowInterface)
+  props: title:QString, minimumSize:QSize, maximumSize:QSize, minimized:bool, maximized:bool, fullscreen:bool, parentWindow:QObject
+  methods: startSystemMove(), startSystemResize(edges:Qt::Edges)
+### Quickshell._Window/PanelWindow  (base: WindowInterface, uncreatable)
+  props: anchors:Anchors, margins:Margins, exclusiveZone:int, exclusionMode:ExclusionMode::Enum, aboveWindows:bool, focusable:bool
+### Quickshell._Window/PopupWindow  (base: ProxyWindowBase)
+  props: parentWindow:QObject, relativeX:int, relativeY:int, anchor:PopupAnchor(ro), grabFocus:bool
+  methods: reposition()
+### Quickshell._Window/surfaceFormat  (base: )
+  props: opaque:bool
+### Quickshell._Window/QsWindow  (base: Reloadable, uncreatable)
+  props: contentItem:QQuickItem(ro), visible:bool, backingWindowVisible:bool(ro), implicitWidth:int, implicitHeight:int, width:int, height:int, devicePixelRatio:double(ro), screen:QuickshellScreenInfo, windowTransform:QObject(ro), color:QColor, mask:PendingRegion, surfaceFormat:QsSurfaceFormat, updatesEnabled:bool, data:QObject[](ro)
+  methods: itemPosition(item:QQuickItem), itemRect(item:QQuickItem), mapFromItem(item:QQuickItem,point:QPointF), mapFromItem(item:QQuickItem,x:double,y:double), mapFromItem(item:QQuickItem,rect:QRectF), mapFromItem(item:QQuickItem,x:double,y:double,width:double,height:double)
+  signals: closed(), resourcesLost(), windowConnected()
+### Quickshell.X11/XPanelWindow  (base: ProxyWindowBase)
+  props: anchors:Anchors, exclusiveZone:int, exclusionMode:ExclusionMode::Enum, margins:Margins, aboveWindows:bool, focusable:bool
+  methods: xInit(), updatePanelStack(), updateDimensionsSlot()

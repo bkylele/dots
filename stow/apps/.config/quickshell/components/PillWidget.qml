@@ -1,0 +1,13 @@
+import QtQuick
+import Quickshell
+
+// Root type of a pill widget (modules/edges/pills/*.qml). Size it with
+// implicitWidth/implicitHeight; the pill lays widgets out in a row on the top
+// and bottom edges and in a column on the left and right ones. Options from
+// the config entry ({ id: "clock", format: "hh:mm" }) arrive as properties of
+// the same name, so declare each option as a property with its default.
+Item {
+    property ShellScreen screen: null
+    property string edge: "top"
+    readonly property bool vertical: edge === "left" || edge === "right"
+}
