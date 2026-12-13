@@ -2,7 +2,10 @@
 repository="$HOME/dots"
 stow_dir="$repository/stow"
 targets=(.bashrc .config/kitty/kitty.conf .config/user-dirs.dirs
-  .config/nvim/init.lua .config/nvim/lua)
+  .config/nvim/init.lua .config/nvim/lua
+  .config/niri/config.kdl .config/niri/battery_notif.sh
+  .config/niri/power_menu.sh .config/niri/screen_record.sh
+  .config/niri/toggle_idle.sh .config/quickshell)
 
 if [[ ! -d "$stow_dir/apps" ]]; then
   echo "dots-stow: missing $stow_dir/apps; keep the checkout at ~/dots" >&2
@@ -10,7 +13,7 @@ if [[ ! -d "$stow_dir/apps" ]]; then
 fi
 
 # Validate parents before moving anything; never follow them into store trees.
-for parent in .config .config/kitty .config/nvim .local .local/share \
+for parent in .config .config/kitty .config/nvim .config/niri .local .local/share \
   .local/share/nvim .local/share/nvim/site .local/share/nvim/site/pack \
   .local/state .local/state/dots-stow; do
   if [[ -L "$HOME/$parent" || ( -e "$HOME/$parent" && ! -d "$HOME/$parent" ) ]]; then
@@ -68,8 +71,8 @@ if [[ -d "$HOME/$old_plugins/start" ]]; then
   done
 fi
 
-mkdir -p "$HOME/.config/kitty" "$HOME/.config/nvim"
-# Fold nvim/lua/ into a directory link, preserving the target list above across
+mkdir -p "$HOME/.config/kitty" "$HOME/.config/nvim" "$HOME/.config/niri"
+# Fold nvim/lua/ and quickshell/ into directory links, preserving the target list above across
 # repeated runs.
 stow --dir="$stow_dir" --target="$HOME" --simulate --restow apps
 stow --dir="$stow_dir" --target="$HOME" --restow apps

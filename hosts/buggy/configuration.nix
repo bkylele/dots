@@ -175,6 +175,7 @@
     # kdePackages.dolphin
     # kdePackages.kate
     # kdePackages.spectacle
+    quickshell
     qutebrowser
     xournalpp
     # stremio-linux-shell # fix

@@ -4,7 +4,6 @@ LAST WORKING AT GENERATION 410
 
 - readme 
 - no home manager / stow script
-- kde management or a tiling window manager
 - terminal emulator
 - self hostable
     - paper/library
@@ -18,8 +17,12 @@ LAST WORKING AT GENERATION 410
     - snippets
     - magit
     - treesitter
-- qutebrowser
-- auto update
+- niri
+    - volume indicator
+    - brightness indicator
+    - fuzzel alternative?
+    - time
+    - file picker
 
 - full tablet support
     - gestures
@@ -29,9 +32,7 @@ LAST WORKING AT GENERATION 410
     - drawing
 
 - quickshell again?
-- copy celaestia shell, these guys WILL do it better
-
-- separate buggy and wapol (?)
+- copy celaestia shell or noctaelia, these guys WILL do it better
 
 
 # claude tasks
