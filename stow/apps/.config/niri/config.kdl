@@ -169,8 +169,8 @@ binds {
     XF86AudioPrev        allow-when-locked=true { spawn-sh ", playerctl previous"; }
     XF86AudioNext        allow-when-locked=true { spawn-sh ", playerctl next"; }
 
-    XF86MonBrightnessUp allow-when-locked=true   { spawn-sh ", brightnessctl --class=backlight set +10%"; }
-    XF86MonBrightnessDown allow-when-locked=true { spawn-sh ", brightnessctl --class=backlight set 10%-"; }
+    XF86MonBrightnessUp allow-when-locked=true   { spawn "qs" "ipc" "call" "brightness" "up"; }
+    XF86MonBrightnessDown allow-when-locked=true { spawn "qs" "ipc" "call" "brightness" "down"; }
 
     Mod+Left  { focus-column-left; }
     Mod+Down  { focus-window-down; }

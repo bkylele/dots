@@ -64,8 +64,6 @@
   networking.networkmanager.enable = true;
   hardware.bluetooth.enable = true;
 
-  # networking.firewall.allowedUDPPorts = [ 51820 ];
-
   i18n.defaultLocale = "en_US.UTF-8";
 
   # Automatically determine timezone based on a geolocation service
