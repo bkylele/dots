@@ -76,11 +76,11 @@ Singleton {
     function dismissPopup(entry: Notice): void {
         if (!entries.includes(entry) || !entry.popup)
             return;
-        entry.popup = false;
+        entry.dismissing = true;
         if (entry.isTransient || history.indexOf(entry) >= Config.notifications.historySize) {
             entry.deferRemoval = true;
-            entry.deferCleanup();
         }
+        entry.deferCleanup();
         entry.notification?.dismiss();
         if (entry.deferRemoval && !entry.notification)
             entry.deferCleanup();
@@ -180,6 +180,7 @@ Singleton {
         property bool isTransient: false
         property double time: Date.now()
         property bool popup: false
+        property bool dismissing: false
         property bool interacting: false
         property bool expired: false
         property bool deferRemoval: false
@@ -222,7 +223,8 @@ Singleton {
             function onBodyChanged(): void { entry.sync(); }
             function onExpireTimeoutChanged(): void { entry.sync(); }
             function onClosed(): void {
-                entry.popup = false;
+                if (!entry.dismissing)
+                    entry.popup = false;
                 entry.notification = null;
                 if (entry.isTransient || root.history.indexOf(entry) >= Config.notifications.historySize) {
                     if (entry.deferRemoval)
@@ -238,6 +240,8 @@ Singleton {
 
             interval: Math.max(1, Theme.anim.normal + 50)
             onTriggered: {
+                entry.popup = false;
+                entry.dismissing = false;
                 entry.deferRemoval = false;
                 if (entry.removeAfterAnimation) {
                     entry.removeAfterAnimation = false;

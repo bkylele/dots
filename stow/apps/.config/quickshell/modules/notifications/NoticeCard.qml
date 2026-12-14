@@ -14,6 +14,8 @@ StyledRect {
     property bool showActions: false
     property bool compact: false
     property bool popupCard: false
+    property bool slidingOut: false
+    property int slideDirection: 1
     readonly property var notification: notice?.notification ?? null
     readonly property bool replying: reply.input.activeFocus || reply.text !== ""
 
@@ -23,6 +25,20 @@ StyledRect {
     implicitHeight: content.implicitHeight + (compact ? Theme.spacing.sm : Theme.spacing.md) * 2
     color: Theme.color.card
     radius: Theme.radius.lg
+
+    Translate {
+        id: slideTransform
+
+        x: root.slidingOut ? root.width * root.slideDirection : 0
+        Behavior on x {
+            NumberAnimation {
+                duration: Theme.anim.normal
+                easing.type: Theme.anim.standard
+            }
+        }
+    }
+
+    transform: slideTransform
 
     HoverHandler {
         id: hover

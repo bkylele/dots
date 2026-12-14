@@ -139,6 +139,8 @@ Variants {
                 showActions: true
                 compact: true
                 popupCard: true
+                slidingOut: modelData.dismissing
+                slideDirection: win.atRight ? 1 : -1
                 onReplyRequested: win.wantsKeyboard = true
                 onReplyFinished: win.wantsKeyboard = false
             }

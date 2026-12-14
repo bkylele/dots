@@ -145,7 +145,7 @@ binds {
 
     Mod+T hotkey-overlay-title="Open a Terminal"            { spawn "kitty"; }
     Mod+B hotkey-overlay-title="Open a Browser"             { spawn "qutebrowser"; }
-    Mod+E hotkey-overlay-title="Open the Editor"            { spawn-sh "emacsclient"; }
+    Mod+E hotkey-overlay-title="Open the Editor"            { spawn-sh "emacsclient -c"; }
     Mod+P hotkey-overlay-title="Run an Application"         { spawn-sh "qs ipc call panels toggle launcher"; }
 
     XF86AudioRaiseVolume allow-when-locked=true { spawn-sh "wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.05+"; }
@@ -274,13 +274,12 @@ binds {
 
 // ====== https://niri-wm.github.io/niri/Configuration:-Miscellaneous ======
 
-// Startup apps
 spawn-at-startup "qs"
 
-hotkey-overlay {
-    // disable "Important Hotkeys" pop-up at startup
-    skip-at-startup
-}
+// disable "Important Hotkeys" pop-up at startup
+// hotkey-overlay {
+//     skip-at-startup
+// }
 
 // Ask the clients to omit their client-side decorations if possible.
 prefer-no-csd

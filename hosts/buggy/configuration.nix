@@ -8,7 +8,6 @@
     ./hardware-configuration.nix
     ./hardware-extra.nix
     ../../modules/nixos/surface-ov5693-front-camera.nix
-    # ../../home/brian
   ];
 
   nix = {
@@ -68,8 +67,6 @@
 
   # Automatically determine timezone based on a geolocation service
   services.automatic-timezoned.enable = true;
-  # services.geoclue2.geoProviderUrl = "https://api.beacondb.net/v1/geolocate";
-  # time.timeZone = "America/Denver";
 
   environment.sessionVariables = rec {
     XDG_BIN_HOME = "$HOME/.local/bin";
@@ -103,32 +100,13 @@
     niri.enable = true;
   };
 
-  services.displayManager.gdm.enable = true;
-  # services.desktopManager.gnome.enable = true;
-  # services.gnome = {
-  #   core-apps.enable = false;
-  #   core-developer-tools.enable = false;
-  #   games.enable = false;
-  #   gnome-keyring.enable = true;
-  # };
-  # environment.gnome.excludePackages = with pkgs; [
-  #   gnome-tour
-  #   gnome-user-docs
-  # ];
-  # programs.dconf.profiles.user.databases = [
-  #   {
-  #     lockAll = true; # prevents overriding
-  #     settings = {
-  #       "org/gnome/desktop/datetime" = {
-  #         automatic-timezone = true;
-  #       };
-  #       "org/gnome/system/location" = {
-  #         enabled = true;
-  #       };
-  #     };
-  #   }
-  # ];
+  services.emacs = {
+    enable = true;
+    defaultEditor = true;
+    package = pkgs.emacs-pgtk;
+  };
 
+  services.displayManager.gdm.enable = true;
   nixpkgs.config.allowUnfree = true;
   programs.kdeconnect.enable = true;
 
@@ -154,7 +132,6 @@
     bash
     kitty
     neovim-unwrapped
-    emacs
     bc
     zoxide
     fzf
@@ -167,19 +144,12 @@
     codex
     codex-acp
     gh
-    # libnotify
-    # mpv
-    # The explicitly selected KDE applications.
-    # kdePackages.dolphin
-    # kdePackages.kate
-    # kdePackages.spectacle
     wl-clipboard
     quickshell
     qutebrowser
     xournalpp
     # stremio-linux-shell # fix
     # losange # stremio, need to wrap
-    # catppuccin-cursors.mochaDark
     vial
     vesktop
     slack
