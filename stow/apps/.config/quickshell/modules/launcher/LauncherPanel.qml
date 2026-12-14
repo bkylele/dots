@@ -160,6 +160,13 @@ Panel {
         updateResults();
     }
 
+    function receiveOpeningInput(text: string, accepted: bool): void {
+        searchField.text = text;
+        searchField.input.cursorPosition = text.length;
+        if (accepted)
+            Qt.callLater(() => root.activate(root.results[root.selectedIndex]));
+    }
+
     Repeater {
         id: providerRepeater
         model: Config.launcher.providers

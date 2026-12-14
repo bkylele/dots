@@ -32,6 +32,9 @@ Item {
     function opened(): void {}
     function closing(): void {}
 
+    // Optional input typed while the panel is animating open.
+    function receiveOpeningInput(text: string, accepted: bool): void {}
+
     // Escape was pressed. Return true if the panel handled it (e.g. closed a
     // sub-view); otherwise the panel closes.
     function handleEscape(): bool {

@@ -166,13 +166,14 @@
     claude-agent-acp
     codex
     codex-acp
-    # wl-clipboard # Used by the Kakoune system-clipboard mapping.
+    gh
     # libnotify
     # mpv
     # The explicitly selected KDE applications.
     # kdePackages.dolphin
     # kdePackages.kate
     # kdePackages.spectacle
+    wl-clipboard
     quickshell
     qutebrowser
     xournalpp

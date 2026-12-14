@@ -33,6 +33,7 @@ Item {
     property bool retiring: false
     property bool contentReady: false
     property bool retainingHover: false
+    property bool openingInputAccepted: false
 
     readonly property bool hovered: stripHover.hovered || pillHover.hovered
     readonly property bool preview: previewRequested && hasPill && !screenBusy && !Lock.locked
@@ -98,7 +99,11 @@ Item {
             return;
         retireTimer.stop();
         retiring = false;
+        openingInputAccepted = false;
+        openingTextInput.text = "";
         expanded = true;
+        if (loadedId === "launcher")
+            openingTextInput.forceActiveFocus();
         if (Theme.anim.enabled)
             openTimer.restart();
         else
@@ -127,6 +132,8 @@ Item {
         if (expanded) {
             contentReady = true;
             panel?.opened();
+            if (loadedId === "launcher")
+                panel?.receiveOpeningInput(openingTextInput.text, openingInputAccepted);
         }
     }
 
@@ -378,6 +385,18 @@ Item {
                 id: panelLoader
                 anchors.fill: parent
             }
+        }
+
+        TextInput {
+            id: openingTextInput
+
+            // Capture launcher keystrokes before the expanding panel becomes
+            // interactive. The real search field takes focus after opening.
+            width: 1
+            height: 1
+            opacity: 0
+            enabled: root.expanded && !root.contentReady && root.loadedId === "launcher"
+            onAccepted: root.openingInputAccepted = true
         }
     }
 }
