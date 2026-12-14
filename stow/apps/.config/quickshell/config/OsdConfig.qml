@@ -9,5 +9,5 @@ QtObject {
 
     // Step for the volume/brightness IPC commands, in percent.
     property int volumeStep: 5
-    property int brightnessStep: 10
+    property int brightnessStep: 5
 }

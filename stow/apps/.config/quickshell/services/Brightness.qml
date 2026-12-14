@@ -25,7 +25,9 @@ Singleton {
     function setPercent(value: real): string {
         if (!available)
             return "backlight unavailable";
-        const target = Math.max(1, Math.round(Math.max(1, Math.min(100, value)) * maximum / 100));
+        // A zero backlight level is valid on devices that support it and can
+        // turn the built-in display's backlight fully off.
+        const target = Math.round(Math.max(0, Math.min(100, value)) * maximum / 100);
         if (Exec.dryRun) {
             changed();
             return "brightness change skipped (dry run)";

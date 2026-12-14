@@ -144,10 +144,13 @@
     codex
     codex-acp
     gh
-    wl-clipboard
+
     quickshell
     qutebrowser
+    wl-clipboard
     xournalpp
+    zathura
+    # zathura_mupdf
     # stremio-linux-shell # fix
     # losange # stremio, need to wrap
     vial

@@ -1,4 +1,4 @@
-;; Make gc pauses faster by decreasing the threshold.
+;; Make gc pauses faster by decreasing the threshold.  -*- lexical-binding: t; -*-
 (setq gc-cons-threshold (* 50 1000 1000))
 
 ;;; ==================================
@@ -17,11 +17,12 @@
 (setq display-line-numbers-type 'relative)
 (global-display-line-numbers-mode 't)
 
-(set-face-attribute 'default nil :font "Jetbrains Mono NL-10")
+(load-theme 'modus-operandi-tinted)
 
 ;;; ==================================
 ;;;             Packages
 ;;; ==================================
+
 (require 'package)
 (add-to-list 'package-archives
 	     '("melpa" . "https://melpa.org/packages/"))
@@ -34,7 +35,7 @@
    (package-install 'use-package))
 
 ;;;
-;;; Evil mode and keybinds
+;;; Evil mode and editor
 ;;;
 
 (use-package evil
@@ -42,15 +43,19 @@
   :init
   (setq evil-want-keybinding nil)
   (setq evil-want-C-u-scroll t)
-  (setq evil-undo-system 'undo-fu)
+  (setq evil-undo-system 'undo-tree)
   :config
   (evil-mode)
 
-  (define-key evil-normal-state-map (kbd "u") 'undo-fu-only-undo)
-  (define-key evil-normal-state-map (kbd "C-r") 'undo-fu-only-redo)
+  (define-key evil-motion-state-map (kbd "K") 'nil)
+
+  (define-key evil-normal-state-map (kbd "u") 'evil-undo)
+  (define-key evil-normal-state-map (kbd "U") 'evil-redo)
+
+  (evil-define-key 'normal 'global (kbd "vv") 'evil-visual-line)
 
   (evil-set-leader nil (kbd "SPC"))
-  ; (evil-define-key 'normal 'global (kbd "<leader>SPC") 'helm-M-x)
+  (evil-define-key 'normal 'global (kbd "<leader>SPC") 'execute-extended-command)
   
   ; (evil-define-key 'normal 'global (kbd "<leader>fed") (lambda () (interactive)
   ; 					 (find-file user-init-file)))
@@ -90,30 +95,33 @@
   :config
   (evil-commentary-mode))
 
+(use-package undo-tree
+  :ensure t
+  :init
+  (setq undo-tree-history-directory-alist
+        `(("." . ,(expand-file-name "undo-tree-history" user-emacs-directory))))
+  :config
+  (global-undo-tree-mode)
+  (evil-define-key 'normal 'global (kbd "<leader>u") 'undo-tree-visualize))
 
-;;;
-;;; Editor features
-;;;
-
-(use-package undo-fu
-  :ensure t)
-
-(use-package undo-fu-session
+(use-package avy
   :ensure t
   :config
-  (setq undo-fu-session-directory "~/.cache/emacs/undo-fu-session/")
-  (setq undo-fu-session-incompatible-files '("\\.gpg$" "/COMMIT_EDITMSG$"))
-  (global-undo-fu-session-mode 1))
+  ;; (evil-define-key 'normal 'global (kbd "f") 'avy-goto-word-1)
+  ;; (evil-define-key 'normal 'global (kbd "f") 'avy-goto-char)
+  (setq avy-timeout-seconds 0.3)
+  (evil-define-key 'normal 'global (kbd "f") 'avy-goto-char-timer)
+  (evil-define-key 'normal 'global (kbd "<leader>f") 'avy-goto-line))
 
 ;;;
 ;;; Projects and IDE features
 ;;;
 
-; (use-package helm
-;   :ensure t
-;   :config
-;   (setq helm-M-x-fuzzy-match t)
-;   (helm-mode))
+;; (use-package helm
+;;   :ensure t
+;;   :config
+;;   (setq helm-M-x-fuzzy-match t)
+;;   (helm-mode))
 
 ; (use-package helm-projectile
 ;   :ensure t
@@ -190,11 +198,10 @@
 ;;; Misc
 ;;;
 
-(use-package vterm
-  :ensure t)
+;; (use-package vterm
+;;   :ensure t)
 
 (use-package which-key
-  :ensure t
   :config
   (which-key-mode)
   (setq which-key-idle-delay 0.2))
@@ -222,7 +229,11 @@
      "c46651ab216eb31e699be1bd5e6df8229b08005b534194c1ea92519b09661d71"
      default))
  '(helm-minibuffer-history-key "M-p")
- '(package-selected-packages nil))
+ '(package-selected-packages
+   '(avy company dashboard doom-modeline eldoc-box evil-collection
+	 evil-commentary evil-escape evil-surround helm-projectile
+	 org-bullets undo-fu undo-fu-session undo-tree vterm))
+ '(warning-suppress-log-types '((files missing-lexbind-cookie "~/.config/emacs/init.el"))))
 (custom-set-faces
  ;; custom-set-faces was added by Custom.
  ;; If you edit it by hand, you could mess it up, so be careful.

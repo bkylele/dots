@@ -1,5 +1,3 @@
-LAST WORKING AT GENERATION 410
-
 # rewrite
 
 - readme 
@@ -10,6 +8,7 @@ LAST WORKING AT GENERATION 410
     - music
     - finances
     - notes
+
 - EMACS again
     - fuzzy finder
     - live grep
@@ -17,23 +16,9 @@ LAST WORKING AT GENERATION 410
     - snippets
     - magit
     - treesitter
+
 - niri
-    - volume indicator
-    - brightness indicator
-    - fuzzel alternative?
-    - time
     - file picker
-
-- full tablet support
-    - gestures
-        - multitasking
-        - drag and drop
-    - pen
-    - drawing
-
-- quickshell again?
-- copy celaestia shell or noctaelia, these guys WILL do it better
-
 
 # claude tasks
 
