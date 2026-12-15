@@ -11,7 +11,7 @@ QtObject {
     // Quick-action toggles on the overview tab, in order. Left-click toggles,
     // right-click, press and hold, or press Menu for the action's detail panel.
     // id "foo-bar" loads modules/dashboard/quickactions/FooBar.qml.
-    property list<var> quickActions: ["wifi", "bluetooth", "vpn", "dnd", "caffeine"]
+    property list<var> quickActions: ["wifi", "bluetooth", "power-profile", "dnd", "caffeine"]
 
     // Weather (wttr.in). Empty location: guessed from your IP address.
     property string weatherLocation: ""

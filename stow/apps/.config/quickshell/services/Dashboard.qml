@@ -5,6 +5,7 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Bluetooth
 import Quickshell.Networking
+import Quickshell.Services.UPower
 import qs.services
 
 // State and system actions owned by the dashboard. The singleton is the only
@@ -33,6 +34,7 @@ Singleton {
     property string lastPeersJson: ""
     readonly property bool vpnRunning: backendState === "Running"
     readonly property bool vpnNeedsLogin: backendState === "NeedsLogin"
+    readonly property bool powerProfileOn: PowerProfiles.profile !== PowerProfile.Balanced
 
     function setDetail(id: string): void {
         if (detail === id)
@@ -148,6 +150,42 @@ Singleton {
         const adapter = Bluetooth.defaultAdapter;
         if (adapter)
             adapter.enabled = !adapter.enabled;
+    }
+
+    function powerProfileName(): string {
+        switch (PowerProfiles.profile) {
+        case PowerProfile.PowerSaver: return "Power save";
+        case PowerProfile.Performance: return "Performance";
+        default: return "Balanced";
+        }
+    }
+
+    function powerProfileIcon(): string {
+        switch (PowerProfiles.profile) {
+        case PowerProfile.PowerSaver: return "leaf";
+        case PowerProfile.Performance: return "speedometer";
+        default: return "scale_balance";
+        }
+    }
+
+    function togglePowerSave(): void {
+        if (Exec.dryRun) {
+            console.log("Dashboard: DRY RUN, not changing power profile");
+            return;
+        }
+        PowerProfiles.profile = powerProfileOn ? PowerProfile.Balanced : PowerProfile.PowerSaver;
+    }
+
+    function togglePerformance(): void {
+        if (Exec.dryRun) {
+            console.log("Dashboard: DRY RUN, not changing power profile");
+            return;
+        }
+        if (powerProfileOn) {
+            PowerProfiles.profile = PowerProfile.Balanced;
+        } else if (PowerProfiles.hasPerformanceProfile) {
+            PowerProfiles.profile = PowerProfile.Performance;
+        }
     }
 
     function resetWifi(): void {

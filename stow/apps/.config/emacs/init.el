@@ -1,8 +1,11 @@
-;; Make gc pauses faster by decreasing the threshold.  -*- lexical-binding: t; -*-
-(setq gc-cons-threshold (* 50 1000 1000))
+;;; startup and error suppression
+(setq gc-cons-threshold (* 10 1000 1000))
+(setq byte-compile-warnings '(not obsolete))
+(setq warning-suppress-log-types '((comp) (bytecomp)))
+(setq native-comp-async-report-warnings-errors 'silent)
 
 ;;; ==================================
-;;;             General
+;;;             Built-in
 ;;; ==================================
 
 (setq inhibit-startup-message t)
@@ -14,10 +17,108 @@
 (setq default-frame-alist '((undecorated . t)))
 
 (column-number-mode)
-(setq display-line-numbers-type 'relative)
 (global-display-line-numbers-mode 't)
+(setopt mode-line-collapse-minor-modes t) ; nil default; set to `t' to hide minor modes
+
+;; Setting *-resize-pixelwise to `t' lets frames/windows resize
+;; smoothly at sub-character increments
+(setq frame-resize-pixelwise t)
+(pixel-scroll-precision-mode) ; Smooth scrolling
 
 (load-theme 'modus-operandi-tinted)
+
+(setopt indent-tabs-mode nil) ; Only use spaces to perform indentation
+(setopt tab-width 4)
+
+(setopt global-hl-line-sticky-flag 'window) ; Every window gets own hl-line instance
+(global-hl-line-mode)
+
+;; Show matching delimiters
+(setopt show-paren-delay 0)
+(setopt show-paren-mode t)
+(setopt show-paren-style 'expression)   ; default is 'parenthesis and just does delimiters
+(setopt show-paren-context-when-offscreen 'overlay)
+
+;; Some systems don't do file notifications well; see
+;; https://todo.sr.ht/~ashton314/emacs-bedrock/11
+;; Set this to `nil' if Emacs is having trouble picking up changes.
+(setopt auto-revert-avoid-polling t)
+(setopt auto-revert-interval 5)
+(setopt auto-revert-check-vc-info t)
+(global-auto-revert-mode)
+
+;;; === System ===
+
+;; Save existing clipboard content to the kill ring---useful if you've
+;; copied something from an external program and then kill some text
+;; in Emacs shortly after. Also, deduplicate kill ring contents.
+(setopt save-interprogram-paste-before-kill t)
+(setopt kill-do-not-save-duplicates t)
+
+;; Rebalance windows automatically when splitting
+(setopt window-combination-resize t)
+
+;; Don't ping url-looking things when running find-file
+(setopt ffap-machine-p-known 'reject)
+
+;; Prefer horizontal split on landscape monitors: `longest' is
+;; default; can be `vertical' or `horizontal'.
+;; See also the variable `split-width-threshold'.
+(setopt split-window-preferred-direction 'longest)
+
+;; Make all confirmation prompts use `y' or `n'.
+(setopt use-short-answers t)
+
+;; Make right-click do something sensible and shift-drag behave better.
+;; probably not necessary since I don't use mouse but just incase.
+(when (display-graphic-p)
+  (mouse-shift-adjust-mode)
+  (context-menu-mode))
+
+;; Don't litter file system with *~ backup files
+(defun bedrock--backup-file-name (fpath)
+  "Return a new file path of a given file path.
+If the new path's directories does not exist, create them."
+  (let* ((backupRootDir (concat user-emacs-directory "emacs-backup/"))
+	 (filePath (replace-regexp-in-string "[A-Za-z]:" "" fpath )) ; remove Windows driver letter in path
+	 (backupFilePath (replace-regexp-in-string "//" "/" (concat backupRootDir filePath "~") )))
+    (make-directory (file-name-directory backupFilePath) (file-name-directory backupFilePath))
+    backupFilePath))
+(setopt make-backup-file-name-function 'bedrock--backup-file-name)
+
+;; Basic speedups
+;;
+;; Emacs works really hard to be incredibly compatible out-of-the-box
+;; with a wide variety of languages. That comes at the cost of a
+;; little performance. These tell Emacs to assume left-to-right text
+;; in all buffers.
+;; Remove/comment if you read right-to-left languages (Arabic, Hebrew, etc.)
+(setq-default bidi-paragraph-direction 'left-to-right)
+(setq bidi-inhibit-bpa t)
+
+(setopt enable-recursive-minibuffers t)                ; Use the minibuffer whilst in the minibuffer
+(setopt completion-cycle-threshold 1)                  ; TAB cycles candidates
+(setopt completions-detailed t)                        ; Show annotations
+(setopt tab-always-indent 'complete)                   ; When I hit TAB, try to complete, otherwise, indent
+(setopt completion-styles '(basic initials substring)) ; Different styles to match input to candidates
+
+(setopt minibuffer-visible-completions t)              ; Use ↑↓ to select candidates
+(setopt completion-auto-help 'always)                  ; Open completion always; `lazy' another option
+(setopt completions-max-height 20)                     ; This is an arbitrary value
+(setopt completions-format 'one-column)                ; Makes it easier to scroll
+(setopt completions-group t)
+(completion-preview-mode)                              ; inline completion previews
+
+;; Show the tab-bar as soon as tab-bar functions are invoked
+(setopt tab-bar-show 1)
+
+;; Add the time to the tab-bar, if visible
+(add-to-list 'tab-bar-format 'tab-bar-format-align-right 'append)
+(add-to-list 'tab-bar-format 'tab-bar-format-global 'append)
+(setopt display-time-format "%a %F %T")
+(setopt display-time-interval 1)
+(display-time-mode)
+
 
 ;;; ==================================
 ;;;             Packages
@@ -27,19 +128,19 @@
 (add-to-list 'package-archives
 	     '("melpa" . "https://melpa.org/packages/"))
 
-(package-initialize)
-(package-refresh-contents)
+;; (package-initialize)
+;; (package-refresh-contents)
+;; (unless (package-installed-p 'use-package)
+;;    (package-refresh-contents)
+;;    (package-install 'use-package))
 
-(unless (package-installed-p 'use-package)
-   (package-refresh-contents)
-   (package-install 'use-package))
+(setq use-package-always-ensure t)
 
 ;;;
 ;;; Evil mode and editor
 ;;;
 
 (use-package evil
-  :ensure t
   :init
   (setq evil-want-keybinding nil)
   (setq evil-want-C-u-scroll t)
@@ -52,10 +153,13 @@
   (define-key evil-normal-state-map (kbd "u") 'evil-undo)
   (define-key evil-normal-state-map (kbd "U") 'evil-redo)
 
-  (evil-define-key 'normal 'global (kbd "vv") 'evil-visual-line)
-
   (evil-set-leader nil (kbd "SPC"))
   (evil-define-key 'normal 'global (kbd "<leader>SPC") 'execute-extended-command)
+  (evil-define-key 'normal 'global (kbd "<leader>b") 'consult-buffer)
+  (evil-define-key 'normal 'global (kbd "<leader>ps") 'consult-ripgrep)
+  (evil-define-key 'normal 'global (kbd "<leader>pf") 'find-file)
+  (evil-define-key 'normal 'global (kbd "C-w C-t") 'tab-bar-transient)
+  (evil-define-key 'normal 'global (kbd "<leader>g") 'magit-status)
   
   ; (evil-define-key 'normal 'global (kbd "<leader>fed") (lambda () (interactive)
   ; 					 (find-file user-init-file)))
@@ -75,28 +179,23 @@
   )
 
 (use-package evil-collection
-  :ensure t
   :config
   (evil-collection-init))
 
 (use-package evil-escape
-  :ensure t
   :config
   (evil-escape-mode)
   (setq-default evil-escape-key-sequence "jk"))
 
 (use-package evil-surround
-  :ensure t
   :config
   (global-evil-surround-mode))
 
 (use-package evil-commentary
-  :ensure t
   :config
   (evil-commentary-mode))
 
 (use-package undo-tree
-  :ensure t
   :init
   (setq undo-tree-history-directory-alist
         `(("." . ,(expand-file-name "undo-tree-history" user-emacs-directory))))
@@ -105,17 +204,19 @@
   (evil-define-key 'normal 'global (kbd "<leader>u") 'undo-tree-visualize))
 
 (use-package avy
-  :ensure t
   :config
   ;; (evil-define-key 'normal 'global (kbd "f") 'avy-goto-word-1)
-  ;; (evil-define-key 'normal 'global (kbd "f") 'avy-goto-char)
-  (setq avy-timeout-seconds 0.3)
-  (evil-define-key 'normal 'global (kbd "f") 'avy-goto-char-timer)
+  (evil-define-key 'normal 'global (kbd "f") 'avy-goto-char)
+  ;; (setq avy-timeout-seconds 0.3)
+  ;; (evil-define-key 'normal 'global (kbd "f") 'avy-goto-char-timer)
   (evil-define-key 'normal 'global (kbd "<leader>f") 'avy-goto-line))
 
 ;;;
 ;;; Projects and IDE features
 ;;;
+
+(use-package magit)
+(use-package consult)
 
 ;; (use-package helm
 ;;   :ensure t
@@ -206,6 +307,24 @@
   (which-key-mode)
   (setq which-key-idle-delay 0.2))
 
+(use-package transient
+  :config
+  (transient-define-prefix tab-bar-transient ()
+    "tab-bar menu"
+    [["creation"
+      ("t" "new tab" tab-bar-new-tab)
+      ("n" "next command in new tab" other-tab-prefix)]
+     ["movement"
+      ("j" "jump to tab" tab-switch)
+      ("h" "move left" tab-bar-move-tab-backward :transient t)
+      ("l" "move right" tab-bar-move-tab :transient t)]]
+    [["management"
+      ;; ("r" "rename tab" tab-rename)
+      ("d" "rename tab" tab-close)
+      ("u" "rename tab" tab-undo)]]
+    [[""
+      ("q" "done" transient-quit-one)]]))
+
 ; (use-package org
 ;   :config
 ;   (setq org-agenda-files '("~/dox/org/")))
@@ -230,9 +349,10 @@
      default))
  '(helm-minibuffer-history-key "M-p")
  '(package-selected-packages
-   '(avy company dashboard doom-modeline eldoc-box evil-collection
-	 evil-commentary evil-escape evil-surround helm-projectile
-	 org-bullets undo-fu undo-fu-session undo-tree vterm))
+   '(avy company consult dashboard doom-modeline eldoc-box
+         evil-collection evil-commentary evil-escape evil-surround
+         helm-projectile magit org-bullets undo-fu undo-fu-session
+         undo-tree vertico vterm))
  '(warning-suppress-log-types '((files missing-lexbind-cookie "~/.config/emacs/init.el"))))
 (custom-set-faces
  ;; custom-set-faces was added by Custom.
