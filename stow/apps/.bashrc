@@ -7,9 +7,6 @@
 
 PS1='\n[\[\033[1;34m\]\w\[\033[1;37m\]] \[\033[1;31m\]$(git branch --show-current 2> /dev/null)\n\[\033[1;36m\]\h \[\033[1;32m\]⊨\[\033[00m\] '
 
-export EDITOR="nvim"
-export TERMINAL="kitty"
-
 alias grep='grep -IHn --color'
 alias ..='cd ..'
 alias ...='cd ../..'
@@ -18,10 +15,8 @@ alias ls='ls --group-directories-first --color=auto'
 alias la='ls -lvah'
 alias ll='ls -lvh'
 alias l='la'
-alias vi=$EDITOR
+alias vi='emacsclient -nw'
 alias open='xdg-open'
-alias vit='vi -c "Git log | only | vert Git"'
-alias vid='vi .'
 alias kssh='kitten +kitten ssh'
 
 alias bashconf='cd ~/dots/stow/apps/ && vi .bashrc && source .bashrc && cd -'

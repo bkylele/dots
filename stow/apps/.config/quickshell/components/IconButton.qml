@@ -7,6 +7,8 @@ StyledRect {
 
     property string icon: ""
     property int iconSize: Theme.size.icon
+    property bool fadeIconOnChange: false
+    property string displayedIcon: ""
     property bool active: false
     property bool disabled: false
     property bool hasSecondaryAction: false
@@ -33,6 +35,18 @@ StyledRect {
     Keys.onReturnPressed: clicked()
     Keys.onEnterPressed: clicked()
     Keys.onSpacePressed: clicked()
+    Component.onCompleted: displayedIcon = icon
+    onIconChanged: {
+        if (!fadeIconOnChange || !Theme.anim.enabled) {
+            displayedIcon = icon;
+            return;
+        }
+        if (displayedIcon === "") {
+            displayedIcon = icon;
+            return;
+        }
+        iconFade.restart();
+    }
     Keys.onPressed: event => {
         if (hasSecondaryAction && event.key === Qt.Key_Menu) {
             rightClicked();
@@ -46,7 +60,7 @@ StyledRect {
         anchors.centerIn: parent
         anchors.horizontalCenterOffset: root.centerGlyph ? ink.advanceWidth / 2 - ink.tightBoundingRect.x - ink.tightBoundingRect.width / 2 : 0
         anchors.verticalCenterOffset: root.centerGlyph ? height / 2 - baselineOffset - ink.tightBoundingRect.y - ink.tightBoundingRect.height / 2 : 0
-        name: root.icon
+        name: root.displayedIcon
         size: root.iconSize
         color: root.disabled ? Theme.color.textDim : root.active ? Theme.color.primaryText : Theme.color.textMuted
     }
@@ -56,6 +70,26 @@ StyledRect {
 
         font: glyph.font
         text: glyph.text
+    }
+
+    SequentialAnimation {
+        id: iconFade
+
+        NumberAnimation {
+            target: glyph
+            property: "opacity"
+            to: 0
+            duration: Theme.anim.fast / 2
+            easing.type: Theme.anim.accelerate
+        }
+        ScriptAction { script: root.displayedIcon = root.icon }
+        NumberAnimation {
+            target: glyph
+            property: "opacity"
+            to: 1
+            duration: Theme.anim.fast / 2
+            easing.type: Theme.anim.standard
+        }
     }
 
     StateLayer {

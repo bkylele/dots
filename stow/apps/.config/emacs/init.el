@@ -1,3 +1,5 @@
+;;; -*- lexical-binding: t -*-
+
 ;;; startup and error suppression
 (setq gc-cons-threshold (* 10 1000 1000))
 (setq byte-compile-warnings '(not obsolete))
@@ -115,7 +117,7 @@ If the new path's directories does not exist, create them."
 ;; Add the time to the tab-bar, if visible
 (add-to-list 'tab-bar-format 'tab-bar-format-align-right 'append)
 (add-to-list 'tab-bar-format 'tab-bar-format-global 'append)
-(setopt display-time-format "%a %F %T")
+(setopt display-time-format "%a %F %I:%M:%S %p")
 (setopt display-time-interval 1)
 (display-time-mode)
 
@@ -148,35 +150,26 @@ If the new path's directories does not exist, create them."
   :config
   (evil-mode)
 
+  (evil-set-leader nil (kbd "SPC"))
+
   (define-key evil-motion-state-map (kbd "K") 'nil)
 
   (define-key evil-normal-state-map (kbd "u") 'evil-undo)
   (define-key evil-normal-state-map (kbd "U") 'evil-redo)
 
-  (evil-set-leader nil (kbd "SPC"))
-  (evil-define-key 'normal 'global (kbd "<leader>SPC") 'execute-extended-command)
+  ;; (evil-define-key 'normal 'global (kbd "f") 'avy-goto-word-1)
+  ;; (setq avy-timeout-seconds 0.3)
+  ;; (evil-define-key 'normal 'global (kbd "f") 'avy-goto-char-timer)
+  (evil-define-key 'normal 'global (kbd "f") 'avy-goto-char)
+  (evil-define-key 'normal 'global (kbd "<leader>f") 'avy-goto-line)
+
   (evil-define-key 'normal 'global (kbd "<leader>b") 'consult-buffer)
   (evil-define-key 'normal 'global (kbd "<leader>ps") 'consult-ripgrep)
-  (evil-define-key 'normal 'global (kbd "<leader>pf") 'find-file)
-  (evil-define-key 'normal 'global (kbd "C-w C-t") 'tab-bar-transient)
+  (evil-define-key 'normal 'global (kbd "<leader>pf") 'consult-find)
+
+  (evil-define-key 'normal 'global (kbd "<leader>t") 'tab-bar-transient)
   (evil-define-key 'normal 'global (kbd "<leader>g") 'magit-status)
-  
-  ; (evil-define-key 'normal 'global (kbd "<leader>fed") (lambda () (interactive)
-  ; 					 (find-file user-init-file)))
-
-  ; (evil-define-key 'normal 'global (kbd "<leader>ff") 'helm-find-files)
-  ; (evil-define-key 'normal 'global (kbd "<leader>pf") 'helm-projectile-find-file)
-  ; (evil-define-key 'normal 'global (kbd "<leader>ps") 'helm-projectile-grep)
-  ; (evil-define-key 'normal 'global (kbd "<leader>pp") 'helm-projectile-switch-project)
-  
-  ; (evil-define-key 'normal 'global (kbd "<leader>bb") 'helm-buffers-list)
-  ; (evil-define-key 'normal 'global (kbd "<leader>bk") 'kill-current-buffer)
-
-  ; (evil-define-key 'normal 'global (kbd "<leader>'") (lambda () (interactive)
-  ; 				       (split-window-below 30)
-  ; 				       (other-window 1)
-  ; 				       (vterm)))
-  )
+  (evil-define-key 'normal 'global (kbd "<leader>SPC") 'execute-extended-command))
 
 (use-package evil-collection
   :config
@@ -203,13 +196,7 @@ If the new path's directories does not exist, create them."
   (global-undo-tree-mode)
   (evil-define-key 'normal 'global (kbd "<leader>u") 'undo-tree-visualize))
 
-(use-package avy
-  :config
-  ;; (evil-define-key 'normal 'global (kbd "f") 'avy-goto-word-1)
-  (evil-define-key 'normal 'global (kbd "f") 'avy-goto-char)
-  ;; (setq avy-timeout-seconds 0.3)
-  ;; (evil-define-key 'normal 'global (kbd "f") 'avy-goto-char-timer)
-  (evil-define-key 'normal 'global (kbd "<leader>f") 'avy-goto-line))
+(use-package avy)
 
 ;;;
 ;;; Projects and IDE features
@@ -217,22 +204,32 @@ If the new path's directories does not exist, create them."
 
 (use-package magit)
 (use-package consult)
+(use-package embark-consult)
+(use-package embark
+  :demand t
+  :after (avy embark-consult)
+  :bind (("C-c a" . embark-act))        ; bind this to an easy key to hit
+  :init
+  ;; Add the option to run embark when using avy
+  (defun bedrock/avy-action-embark (pt)
+    (unwind-protect
+        (save-excursion
+          (goto-char pt)
+          (embark-act))
+      (select-window
+       (cdr (ring-ref avy-ring 0))))
+    t)
 
-;; (use-package helm
-;;   :ensure t
-;;   :config
-;;   (setq helm-M-x-fuzzy-match t)
-;;   (helm-mode))
+  ;; After invoking avy-goto-char-timer, hit "." to run embark at the next
+  ;; candidate you select
+  (setf (alist-get ?. avy-dispatch-alist) 'bedrock/avy-action-embark)
 
-; (use-package helm-projectile
-;   :ensure t
-;   :config
-;   (helm-projectile-on))
-
-; (use-package projectile
-;   :ensure t
-;   :config
-;   (projectile-mode))
+  :config
+  ;; Replace which-key-mode with a completing-read menu that does
+  ;; approximately the same thing
+  (which-key-mode -1)
+  (setopt embark-auto-prefix-help-delay 1.0)
+  (embark-auto-prefix-help-mode))
 
 ; (use-package company
 ;   :ensure t
@@ -316,8 +313,8 @@ If the new path's directories does not exist, create them."
       ("n" "next command in new tab" other-tab-prefix)]
      ["movement"
       ("j" "jump to tab" tab-switch)
-      ("h" "move left" tab-bar-move-tab-backward :transient t)
-      ("l" "move right" tab-bar-move-tab :transient t)]]
+      ("h" "move left" tab-previous :transient t)
+      ("l" "move right" tab-next :transient t)]]
     [["management"
       ;; ("r" "rename tab" tab-rename)
       ("d" "rename tab" tab-close)
@@ -349,10 +346,10 @@ If the new path's directories does not exist, create them."
      default))
  '(helm-minibuffer-history-key "M-p")
  '(package-selected-packages
-   '(avy company consult dashboard doom-modeline eldoc-box
-         evil-collection evil-commentary evil-escape evil-surround
-         helm-projectile magit org-bullets undo-fu undo-fu-session
-         undo-tree vertico vterm))
+   '(avy company consult dashboard doom-modeline eldoc-box embark
+         embark-consult evil-collection evil-commentary evil-escape
+         evil-surround helm-projectile magit org-bullets undo-fu
+         undo-fu-session undo-tree vertico vterm))
  '(warning-suppress-log-types '((files missing-lexbind-cookie "~/.config/emacs/init.el"))))
 (custom-set-faces
  ;; custom-set-faces was added by Custom.

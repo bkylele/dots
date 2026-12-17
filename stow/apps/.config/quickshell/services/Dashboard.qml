@@ -35,6 +35,7 @@ Singleton {
     readonly property bool vpnRunning: backendState === "Running"
     readonly property bool vpnNeedsLogin: backendState === "NeedsLogin"
     readonly property bool powerProfileOn: PowerProfiles.profile !== PowerProfile.Balanced
+    readonly property bool powerProfilePerformanceAvailable: PowerProfiles.hasPerformanceProfile
 
     function setDetail(id: string): void {
         if (detail === id)
