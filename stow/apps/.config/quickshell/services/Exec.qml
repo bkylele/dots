@@ -32,11 +32,18 @@ Singleton {
     // Like detached(), for commands that affect the whole system. Returns false
     // (and only logs) in a dry run.
     function system(argv: var): bool {
-        if (dryRun) {
-            console.log("Exec: DRY RUN, not running:", JSON.stringify(Array.from(argv)));
+        if (!allowed(`run ${JSON.stringify(Array.from(argv))}`))
             return false;
-        }
         detached(argv, "");
         return true;
+    }
+
+    // Guards a system change made without a command (a D-Bus property, a
+    // device method): true when it may happen; in a dry run, logs and false.
+    //   if (!Exec.allowed("toggle Wi-Fi")) return;
+    function allowed(what: string): bool {
+        if (dryRun)
+            console.log(`Exec: DRY RUN, not going to ${what}`);
+        return !dryRun;
     }
 }

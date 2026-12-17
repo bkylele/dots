@@ -6,5 +6,5 @@ DashboardAction {
     icon: "coffee"
     label: "Caffeine"
     active: Idle.inhibited
-    onTriggered: Dashboard.toggleCaffeine()
+    onTriggered: Idle.toggleInhibit()
 }

@@ -4,10 +4,11 @@ import qs.config
 import qs.services
 import qs.theme
 
+// A bell showing do-not-disturb and whether there is unread history.
 PillWidget {
-    visible: Config.notifications.enabled
-    implicitWidth: visible ? bell.implicitWidth : 0
-    implicitHeight: visible ? bell.implicitHeight : 0
+    available: Config.notifications.enabled
+    implicitWidth: bell.implicitWidth
+    implicitHeight: bell.implicitHeight
 
     Icon {
         id: bell

@@ -55,6 +55,22 @@ an API from memory.
   [Illogical Impulse](https://github.com/end-4/dots-hyprland) ·
   [Zephyr](https://github.com/flickowoa/zephyr/blob/main/quickshell/Colors.qml) ·
   [Official examples](https://github.com/quickshell-mirror/quickshell-examples)
+- Caelestia, Noctalia and DankMaterialShell keep polling out of views: a
+  service samples only while a consumer holds a reference, and keeps its last
+  values in between. `Ref` and the `refs` counters follow Caelestia's and
+  DMS's `Ref` (DMS adds the `active` gate); `SystemStats`, `Weather` and
+  `Tailscale` follow Caelestia's per-domain services and Noctalia's
+  registrant-gated `SystemStatService`.
+  [Caelestia Ref](https://github.com/caelestia-dots/shell/blob/main/components/misc/Ref.qml) ·
+  [DMS Ref](https://github.com/AvengeMedia/DankMaterialShell/blob/master/quickshell/Common/Ref.qml) ·
+  [Caelestia VPN](https://github.com/caelestia-dots/shell/blob/main/services/VPN.qml) ·
+  [Noctalia stats](https://github.com/noctalia-dev/noctalia/blob/legacy-v4/Services/System/SystemStatService.qml)
+- Caelestia builds every button on one `ButtonBase` and its lists on
+  `StyledListView`; `ButtonBase`, `TextButton` and `StyledListView` here do
+  the same, so focus, keyboard activation and list defaults live in one
+  place.
+  [ButtonBase](https://github.com/caelestia-dots/shell/blob/main/components/controls/ButtonBase.qml) ·
+  [StyledListView](https://github.com/caelestia-dots/shell/blob/main/components/containers/StyledListView.qml)
 
 ## Layout
 
@@ -65,7 +81,7 @@ config/                 configuration (QML)
   Defaults.qml          schema root: one typed property per section
   *Config.qml           one section each; every option has its default and a comment
 theme/                  Theme.qml (tokens), Scheme.qml + schemes/*.qml (colours), Icons.qml
-components/             styled primitives and the extension contracts (Panel, PillWidget, EntryLoader, Registry, StateFile)
+components/             styled primitives, Ref, and the extension contracts (Panel, PillWidget, EntryLoader, Registry, StateFile)
 services/               singletons wrapping the system; each owns its IpcHandler
 modules/<name>/         one feature each
   edges/                the per-screen overlay: EdgeSlot (strip + pill + morph), pills/*.qml
@@ -115,13 +131,24 @@ Defaults {
 | panel | `modules/foo-bar/FooBarPanel.qml` (root `Panel`) |
 | dashboard tab | `modules/dashboard/tabs/FooBar.qml` |
 | quick action | `modules/dashboard/quickactions/FooBar.qml` |
-| launcher provider | `modules/launcher/providers/FooBar.qml` |
+| launcher provider | `modules/launcher/providers/FooBar.qml` (root `LauncherProvider`) |
+| dashboard detail | `modules/dashboard/details/FooBar.qml` (root `DetailPage`), opened with `Dashboard.setDetail("foo-bar")` |
 
 A config entry is an id string, or an object `{ id: "clock", format: "hh:mm" }`.
 `EntryLoader` passes the object's other keys, plus context such as `screen`, as
 **initial properties** through `setSource()`, so a widget declares each option
 as a property with its default. An unknown id or bad option logs a warning and
 renders nothing.
+
+- **Pill widgets** set `available: false` when they have nothing to show (no
+  battery, module disabled). The pill leaves them out, a cycling pill skips
+  them, and an edge whose widgets are all unavailable has no pill. Never
+  special-case a widget id in `EdgeSlot`.
+- **Launcher providers** (`modules/launcher/LauncherProvider.qml`) declare
+  `providerId`, override `search(query, limit)` and `activate(result)`, and
+  emit `resultsChanged` when their results change on their own.
+  `commandMode: true` makes a provider answer only queries starting with `>`.
+  History lives in the `LauncherHistory` service.
 
 ## Edges and panels (modules/edges)
 
@@ -140,9 +167,12 @@ renders nothing.
   `edges.<edge>.panels` hosts it.
 - **Panel contract** (`components/Panel.qml`):
   - Size is `implicitWidth`/`implicitHeight`.
-  - Declared properties: `placement` (`"edge"`|`"center"`), `radius`, `background`, `dim`.
+  - Declared properties: `placement` (`"edge"`|`"center"`), `verticalPosition`, `radius`, `background`, `dim`, and `acceptsOpeningInput` (collect keys typed during the morph and hand them to `receiveOpeningInput()`; the launcher uses it).
   - Hooks: `opened()` runs after the morph (focus text fields here). `closing()` runs when the close starts. `handleEscape()` returns true if the panel consumed Escape.
   - Close the panel with `Panels.close()`.
+  - A panel whose config section of the same name has `enabled: false`
+    (`notifications.enabled`) is not hosted; `Panels.edgeOf` checks it, so
+    don't special-case panel ids.
 - Edge morphs and dashboard slides use standard easing. The panel stays
   clipped to the moving bounds, and the shared page slide keeps both pages
   alive until the transition finishes.
@@ -171,12 +201,17 @@ renders nothing.
 | `StyledText` | Theme font and colour. **Plain text by default**, so set `textFormat` explicitly where rich text is wanted. |
 | `Icon` | An icon from `assets/icons.json`, by name. |
 | `StyledRect` | A rectangle that animates colour changes. |
-| `StateLayer` | Drop it into any rectangle to make it a button, with hover/press overlay and `clicked`. |
-| `IconButton`, `Toggle`, `Slider`, `TextField`, `Divider` | Controls. Controls emit intent (`toggled`, `moved(v)`), and the owner writes the real state back, so they stay bound to the system state. |
+| `StateLayer` | The hover/press overlay and `clicked` for a rectangle. Mouse only: build buttons on `ButtonBase` instead. Bare `StateLayer` is right only for items the panel drives from the keyboard itself (launcher result rows via the search field, wallpaper tiles via the arrow keys). |
+| `ButtonBase` | Base of every button: `StateLayer`, focus ring, Return/Enter/Space, `Accessible.Button`, optional secondary action (right-click, hold, Menu key). |
+| `IconButton`, `TextButton` | Round icon button (`active` fills it) and text button, both on `ButtonBase`. |
+| `Toggle` (on `ButtonBase`), `Slider`, `TextField`, `Divider` | Controls. Controls emit intent (`toggled`, `moved(v)`), and the owner writes the real state back, so they stay bound to the system state. `TextField { password: true }` (or `sensitive: true`) keeps input methods from learning the text. |
+| `StyledListView` | `ListView` with the shell's defaults: clipped, no overscroll bounce, 2px row gap. |
+| `Ref` | Holds a reference on a polling service while `active`: `Ref { service: Battery; active: root.visible }`. |
 | `StyledWindow` | `PanelWindow` with namespace `quickshell-<name>` (niri layer-rules can match it), transparent. |
 | `EntryLoader`, `Registry` | Resolve config ids to files. |
 | `StateFile` | Persistent shell-owned state. |
 | `Panel`, `PillWidget` | Root types of panels and pill widgets. |
+| `Debug` | `debug` IPC: `list`, `snapshot`, and `compile` (see Testing). |
 
 ## Services (services/)
 
@@ -187,8 +222,14 @@ renders nothing.
   references its own.
 - Prefer native Quickshell modules (Pipewire, Mpris, Networking, Bluetooth,
   Notifications, Pam, Polkit, IdleMonitor). Use event streams
-  (`Process`/`Socket` + `SplitParser`) next. Poll last, and only while needed
-  (`refs > 0`; see `Battery.qml`).
+  (`Process`/`Socket` + `SplitParser`) next. Poll last, and only while needed:
+  the service polls while `refs > 0`, and views hold a `Ref` (see
+  `SystemStats.qml`, `Weather.qml`, `Tailscale.qml`, `Wifi.qml`). Views never
+  poll or run processes themselves, and services keep their last values so a
+  reopened panel has data at once.
+- Guard system changes made without a command (a D-Bus property, a device
+  method) with `if (!Exec.allowed("toggle Wi-Fi")) return;`; commands go
+  through `Exec.system()`, which checks the dry run itself.
 - Read files with `FileView`, not `cat` in a `Process`.
 - Pass `Process.command` as an argv array. Never interpolate user strings into
   `sh -c`; if a shell is unavoidable, pass the values as `"$1"` arguments.
@@ -209,6 +250,11 @@ renders nothing.
   - `Idle`: `inhibited`, `toggleInhibit()`; owned by idle.
   - `Lock`: `locked`, `lock()`; owned by lock.
   - `Session`: `lock/suspend/logout/reboot/poweroff`; owned by session.
+- Dashboard services, one per domain: `Wifi` (networks, connect flow, the
+  scanner), `Tailscale`, `Power` (power profiles), `BluetoothControl`,
+  `SystemStats`, `Weather`. `Dashboard` holds only the open detail page.
+  Names that Quickshell already uses (`Bluetooth`, `PowerProfiles`,
+  `Networking`, ...) must not be reused for services: grep `tools/qs-api.md`.
 
 ## IPC
 
@@ -247,8 +293,9 @@ renders nothing.
   writer, a singleton, not one per screen.
 
 **Notifications**
-- Notification cards hold a `RetainableLock` on their notification, so the
-  remove animation can finish.
+- A dismissed popup stays in `Notifs.entries` until its slide-out finishes
+  (`Notice.deferCleanup()`), so the delegate keeps its contents while it
+  animates. `NoticeList` holds the shared slide transitions.
 
 **Lock screen**
 - `WlSessionLockSurface.color` must be opaque: niri shows red through
@@ -286,3 +333,9 @@ tools/qstest.sh 1 "panels open launcher"
 - `debug snapshot <window-name> <png>` renders window contents in either
   compositor. Flatten a transparent snapshot with
   `magick x.png -background "#777" -flatten small.png`.
+- `debug compile <paths>` compiles files (comma- or space-separated, relative
+  to the shell) without creating them. Tabs, details, quick actions and
+  providers only load on demand, so compile them after changing them:
+  `tools/qstest.sh --virtual 0 "debug compile $(grep -rL 'pragma Singleton' --include=*.qml modules components | paste -sd,)"`.
+- `QS_TEST_KWIN` points `--virtual` at a `kwin_wayland` binary that isn't on
+  `PATH`.

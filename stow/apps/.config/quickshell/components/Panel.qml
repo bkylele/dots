@@ -32,7 +32,10 @@ Item {
     function opened(): void {}
     function closing(): void {}
 
-    // Optional input typed while the panel is animating open.
+    // Collect keys typed while the panel is animating open and pass them to
+    // receiveOpeningInput() once it has opened (the launcher's search), so a
+    // fast typist loses nothing.
+    property bool acceptsOpeningInput: false
     function receiveOpeningInput(text: string, accepted: bool): void {}
 
     // Escape was pressed. Return true if the panel handled it (e.g. closed a

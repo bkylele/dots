@@ -5,14 +5,14 @@ import qs.modules.dashboard
 DashboardAction {
     hasDetails: true
     fadeIconOnChange: true
-    icon: Dashboard.powerProfileIcon()
-    label: `Power profile: ${Dashboard.powerProfileName()}`
-    active: Dashboard.powerProfileOn
-    secondaryActionDescription: Dashboard.powerProfileOn
+    icon: Power.icon
+    label: `Power profile: ${Power.name}`
+    active: Power.active
+    secondaryActionDescription: Power.active
         ? qsTr("Click to return to balanced")
-        : Dashboard.powerProfilePerformanceAvailable
+        : Power.performanceAvailable
             ? qsTr("Left click for power save; right click for performance")
             : qsTr("Click for power save; performance is unavailable")
-    onTriggered: Dashboard.togglePowerSave()
-    onInspected: Dashboard.togglePerformance()
+    onTriggered: Power.togglePowerSave()
+    onInspected: Power.togglePerformance()
 }

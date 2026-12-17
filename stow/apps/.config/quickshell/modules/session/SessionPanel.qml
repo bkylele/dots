@@ -43,11 +43,11 @@ Panel {
                 label: modelData.label
                 icon: modelData.icon
                 onClicked: {
-                    if (modelData.command.length === 1 && modelData.command[0] === "lock") {
+                    if (modelData.confirm) {
+                        root.pendingAction = modelData;
+                    } else {
                         Panels.close();
                         Session.run(modelData.command);
-                    } else {
-                        root.pendingAction = modelData;
                     }
                 }
             }

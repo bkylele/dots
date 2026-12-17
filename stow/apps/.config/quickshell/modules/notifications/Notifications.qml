@@ -22,6 +22,9 @@ Variants {
         readonly property bool hasPopups: Notifs.popups.length > 0
         readonly property bool atTop: !Config.notifications.position.startsWith("bottom-")
         readonly property bool atRight: !Config.notifications.position.endsWith("-left")
+        // modelData is briefly null while a removed screen's window is torn down.
+        readonly property real maxWidth: (modelData?.width ?? 0) - Theme.spacing.lg * 2
+        readonly property real maxHeight: (modelData?.height ?? 0) - Theme.spacing.lg * 2
 
         name: "notifications"
         screen: modelData
@@ -48,8 +51,8 @@ Variants {
         margins.bottom: Theme.spacing.lg
         margins.left: Theme.spacing.lg
         margins.right: Theme.spacing.lg
-        implicitWidth: Math.min(modelData.width - Theme.spacing.lg * 2, Config.notifications.popupWidth)
-        implicitHeight: Math.max(1, Math.min(modelData.height - Theme.spacing.lg * 2,
+        implicitWidth: Math.max(1, Math.min(maxWidth, Config.notifications.popupWidth))
+        implicitHeight: Math.max(1, Math.min(maxHeight,
             cards.contentHeight > 0 ? cards.contentHeight : keepVisibleForExit ? lastPopupHeight : 1))
         exclusionMode: ExclusionMode.Ignore
         WlrLayershell.layer: WlrLayer.Overlay
@@ -67,65 +70,17 @@ Variants {
 
             function onContentHeightChanged(): void {
                 if (cards.contentHeight > 0)
-                    win.lastPopupHeight = Math.min(modelData.height - Theme.spacing.lg * 2, cards.contentHeight);
+                    win.lastPopupHeight = Math.min(win.maxHeight, cards.contentHeight);
             }
         }
 
-        ListView {
+        NoticeList {
             id: cards
 
             anchors.fill: parent
-            spacing: Theme.spacing.sm
-            clip: true
-            boundsBehavior: Flickable.StopAtBounds
+            // Cards slide towards the screen edge they sit on.
+            edgeSide: win.atRight ? 1 : -1
             verticalLayoutDirection: win.atTop ? ListView.TopToBottom : ListView.BottomToTop
-
-            // New cards enter from the outer edge. ListView animates displaced
-            // delegates separately, so existing cards glide out of the way.
-            add: Transition {
-                NumberAnimation {
-                    property: "x"
-                    from: cards.width
-                    duration: Theme.anim.normal
-                    easing.type: Theme.anim.standard
-                }
-            }
-
-            // The popup window is created on the first notification, so that
-            // first card uses populate instead of add.
-            populate: Transition {
-                NumberAnimation {
-                    property: "x"
-                    from: cards.width
-                    duration: Theme.anim.normal
-                    easing.type: Theme.anim.standard
-                }
-            }
-
-            addDisplaced: Transition {
-                NumberAnimation {
-                    property: "y"
-                    duration: Theme.anim.normal
-                    easing.type: Theme.anim.standard
-                }
-            }
-
-            remove: Transition {
-                NumberAnimation {
-                    property: "x"
-                    to: cards.width
-                    duration: Theme.anim.normal
-                    easing.type: Theme.anim.standard
-                }
-            }
-
-            removeDisplaced: Transition {
-                NumberAnimation {
-                    property: "y"
-                    duration: Theme.anim.normal
-                    easing.type: Theme.anim.standard
-                }
-            }
 
             model: ScriptModel {
                 values: win.visible ? Notifs.popups : []

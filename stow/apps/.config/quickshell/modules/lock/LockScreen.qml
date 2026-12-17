@@ -55,7 +55,7 @@ WlSessionLock {
                     placeholder: Lock.prompt
                     password: !Lock.responseVisible
                     enabled: Lock.secure && !Lock.waiting
-                    input.inputMethodHints: Qt.ImhSensitiveData | Qt.ImhNoPredictiveText | Qt.ImhNoAutoUppercase
+                    sensitive: true
                     onEnabledChanged: {
                         if (enabled)
                             input.forceActiveFocus();

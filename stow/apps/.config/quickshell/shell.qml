@@ -7,6 +7,7 @@ import qs.modules.edges
 // Register shared types for the dynamically loaded panels.
 import qs.modules.dashboard as DashboardModule
 import qs.modules.notifications as NotificationsModule
+import qs.modules.launcher as LauncherModule
 
 // Entry point. Modules are loaded by path, each gated by its config section's
 // `enabled`, so a module that fails to load only takes itself down.

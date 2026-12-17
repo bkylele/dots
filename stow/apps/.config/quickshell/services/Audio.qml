@@ -29,16 +29,21 @@ Singleton {
         function onMutedChanged(): void { root.changed(); }
     }
 
-    function setVolume(value: real): string {
+    // Applies a change to the default sink and returns what happened, for
+    // IPC. The OSD is told even in a dry run, so tests can show it.
+    function change(what: string, apply: var): string {
         if (!available)
             return "audio sink unavailable";
-        if (Exec.dryRun) {
-            changed();
-            return "volume change skipped (dry run)";
-        }
-        sink.audio.volume = Math.max(0, Math.min(1, value));
+        const result = Exec.allowed(what) ? apply(sink.audio) : `${what} skipped (dry run)`;
         changed();
-        return `volume ${Math.round(sink.audio.volume * 100)}%`;
+        return result;
+    }
+
+    function setVolume(value: real): string {
+        return change("volume change", audio => {
+            audio.volume = Math.max(0, Math.min(1, value));
+            return `volume ${Math.round(audio.volume * 100)}%`;
+        });
     }
 
     function up(): string {
@@ -54,15 +59,10 @@ Singleton {
     }
 
     function setMuted(value: bool): string {
-        if (!available)
-            return "audio sink unavailable";
-        if (Exec.dryRun) {
-            changed();
-            return "mute change skipped (dry run)";
-        }
-        sink.audio.muted = value;
-        changed();
-        return value ? "muted" : "unmuted";
+        return change("mute change", audio => {
+            audio.muted = value;
+            return value ? "muted" : "unmuted";
+        });
     }
 
     IpcHandler {

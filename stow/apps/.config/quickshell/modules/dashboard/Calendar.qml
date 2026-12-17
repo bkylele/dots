@@ -41,44 +41,16 @@ Item {
 
             Item { Layout.fillWidth: true }
 
-            StyledRect {
-                id: monthButton
+            TextButton {
+                readonly property real available: Math.max(0, root.width - Theme.size.button * 2)
 
-                Layout.preferredWidth: Math.min(heading.implicitWidth + Theme.spacing.md * 2,
-                    Math.max(0, root.width - Theme.size.button * 2))
-                Layout.maximumWidth: Math.max(0, root.width - Theme.size.button * 2)
-                Layout.preferredHeight: Theme.size.button
-                radius: Theme.radius.md
-                color: "transparent"
-                border.width: activeFocus ? 1 : 0
-                border.color: Theme.color.accent
-                activeFocusOnTab: true
-                Accessible.role: Accessible.Button
-                Accessible.name: qsTr("%1. Return to the current month").arg(heading.text)
-                Accessible.onPressAction: root.goTo(root.todayMonth)
-                Keys.onReturnPressed: root.goTo(root.todayMonth)
-                Keys.onEnterPressed: root.goTo(root.todayMonth)
-                Keys.onSpacePressed: root.goTo(root.todayMonth)
-
-                StyledText {
-                    id: heading
-
-                    anchors.left: parent.left
-                    anchors.right: parent.right
-                    anchors.leftMargin: Theme.spacing.md
-                    anchors.rightMargin: Theme.spacing.md
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: Qt.formatDate(root.dateAt(root.monthIndex), "MMMM yyyy")
-                    font.pixelSize: Theme.font.md + 1
-                    font.weight: Font.DemiBold
-                    horizontalAlignment: Text.AlignHCenter
-                    elide: Text.ElideRight
-                }
-
-                StateLayer {
-                    acceptedButtons: Qt.LeftButton
-                    onClicked: root.goTo(root.todayMonth)
-                }
+                Layout.preferredWidth: Math.min(implicitWidth, available)
+                Layout.maximumWidth: available
+                text: Qt.formatDate(root.dateAt(root.monthIndex), "MMMM yyyy")
+                font.pixelSize: Theme.font.md + 1
+                font.weight: Font.DemiBold
+                Accessible.name: qsTr("%1. Return to the current month").arg(text)
+                onClicked: root.goTo(root.todayMonth)
             }
 
             Item { Layout.fillWidth: true }

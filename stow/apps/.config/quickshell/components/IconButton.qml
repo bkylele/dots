@@ -2,7 +2,7 @@ import QtQuick
 import qs.theme
 
 // Round icon button. `active` fills it (for toggles).
-StyledRect {
+ButtonBase {
     id: root
 
     property string icon: ""
@@ -10,48 +10,25 @@ StyledRect {
     property bool fadeIconOnChange: false
     property string displayedIcon: ""
     property bool active: false
-    property bool disabled: false
-    property bool hasSecondaryAction: false
     // Fill when not active; transparent by default.
     property color idleColor: "transparent"
     property color disabledColor: "transparent"
+    // Centre the glyph's ink rather than its advance box (for glyphs that sit
+    // off-centre in their cell).
     property bool centerGlyph: false
-
-    signal clicked
-    signal rightClicked
 
     implicitWidth: Theme.size.button
     implicitHeight: Theme.size.button
     radius: height / 2
     color: disabled ? disabledColor : active ? Theme.color.primary : idleColor
-    border.color: Theme.color.accent
-    border.width: activeFocus ? 1 : 0
-    activeFocusOnTab: !disabled
-    Accessible.role: Accessible.Button
-    Accessible.onPressAction: {
-        if (!disabled)
-            clicked();
-    }
-    Keys.onReturnPressed: clicked()
-    Keys.onEnterPressed: clicked()
-    Keys.onSpacePressed: clicked()
+    tint: active ? Theme.color.primaryText : Theme.color.text
+
     Component.onCompleted: displayedIcon = icon
     onIconChanged: {
-        if (!fadeIconOnChange || !Theme.anim.enabled) {
+        if (!fadeIconOnChange || !Theme.anim.enabled || displayedIcon === "")
             displayedIcon = icon;
-            return;
-        }
-        if (displayedIcon === "") {
-            displayedIcon = icon;
-            return;
-        }
-        iconFade.restart();
-    }
-    Keys.onPressed: event => {
-        if (hasSecondaryAction && event.key === Qt.Key_Menu) {
-            rightClicked();
-            event.accepted = true;
-        }
+        else
+            iconFade.restart();
     }
 
     Icon {
@@ -75,32 +52,21 @@ StyledRect {
     SequentialAnimation {
         id: iconFade
 
-        NumberAnimation {
+        Anim {
             target: glyph
             property: "opacity"
             to: 0
             duration: Theme.anim.fast / 2
             easing.type: Theme.anim.accelerate
         }
-        ScriptAction { script: root.displayedIcon = root.icon }
-        NumberAnimation {
+        ScriptAction {
+            script: root.displayedIcon = root.icon
+        }
+        Anim {
             target: glyph
             property: "opacity"
             to: 1
             duration: Theme.anim.fast / 2
-            easing.type: Theme.anim.standard
-        }
-    }
-
-    StateLayer {
-        disabled: root.disabled
-        tint: root.active ? Theme.color.primaryText : Theme.color.text
-        onClicked: mouse => mouse.button === Qt.RightButton ? root.rightClicked() : root.clicked()
-        onPressAndHold: mouse => {
-            if (root.hasSecondaryAction)
-                root.rightClicked();
-            else
-                mouse.accepted = false;
         }
     }
 }

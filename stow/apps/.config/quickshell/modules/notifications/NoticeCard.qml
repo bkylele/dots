@@ -31,10 +31,7 @@ StyledRect {
 
         x: root.slidingOut ? root.width * root.slideDirection : 0
         Behavior on x {
-            NumberAnimation {
-                duration: Theme.anim.normal
-                easing.type: Theme.anim.standard
-            }
+            Anim {}
         }
     }
 
@@ -129,24 +126,12 @@ StyledRect {
             Repeater {
                 model: root.notification?.actions ?? []
 
-                StyledRect {
+                TextButton {
                     required property var modelData
 
-                    width: actionText.implicitWidth + Theme.spacing.md * 2
-                    height: Theme.size.button
+                    text: modelData.text || qsTr("Open")
                     color: Theme.color.surface
-                    radius: Theme.radius.md
-
-                    StyledText {
-                        id: actionText
-
-                        anchors.centerIn: parent
-                        text: parent.modelData.text || qsTr("Open")
-                    }
-
-                    StateLayer {
-                        onClicked: parent.modelData.invoke()
-                    }
+                    onClicked: modelData.invoke()
                 }
             }
         }

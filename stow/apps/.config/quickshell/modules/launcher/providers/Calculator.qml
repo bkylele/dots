@@ -1,10 +1,11 @@
 import QtQuick
 import Quickshell
+import qs.modules.launcher
 
 // Small recursive-descent arithmetic parser. Expressions are parsed as data;
 // no JavaScript eval or process shell is involved.
-QtObject {
-    readonly property string providerId: "calculator"
+LauncherProvider {
+    providerId: "calculator"
 
     function evaluate(source: string): string {
         const input = source.replace(/\s+/g, "");

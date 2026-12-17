@@ -1,6 +1,5 @@
 import QtQuick
 import Quickshell
-import Quickshell.Io
 import qs.components
 import qs.config
 import qs.services
@@ -10,6 +9,7 @@ Panel {
     id: root
 
     placement: "center"
+    acceptsOpeningInput: true
     radius: Theme.radius.xl
     background: Theme.color.background
     implicitWidth: Math.max(1, Math.min(Config.launcher.width, (screen?.width ?? 750) - Theme.spacing.xl * 2))
@@ -19,40 +19,6 @@ Panel {
     property var results: []
     property int selectedIndex: 0
     property bool navigating: false
-
-    StateFile {
-        name: "launcher"
-        adapter: JsonAdapter {
-            id: saved
-            property list<var> history: []
-            property bool legacyImported: false
-        }
-    }
-
-    FileView {
-        readonly property string dataHome: Quickshell.env("XDG_DATA_HOME") || Quickshell.env("HOME") + "/.local/share"
-
-        path: Config.launcher.allowShellCommands && !saved.legacyImported ? dataHome + "/quickshell/runner_history" : ""
-        printErrors: false
-        onLoaded: {
-            if (saved.legacyImported)
-                return;
-            const older = text().split("\n").map(line => line.trim()).filter(line => line !== ""
-                && !/\b(?:pass(?:word)?|token|secret|api[_-]?key)\s*[:=]/i.test(line));
-            const existing = Array.from(saved.history);
-            const known = new Set(existing.filter(item => item.providerId === "shell").map(item => item.key));
-            const imported = [];
-            for (const command of older.reverse()) {
-                if (known.has(command))
-                    continue;
-                known.add(command);
-                imported.unshift({ providerId: "shell", key: command, title: command, value: command, subtitle: qsTr("Run command") });
-            }
-            const limit = Math.max(0, Config.launcher.historySize);
-            saved.history = limit ? imported.concat(existing).slice(-limit) : [];
-            saved.legacyImported = true;
-        }
-    }
 
     function updateResults(): void {
         const q = query.replace(/^\s+/, "");
@@ -66,11 +32,10 @@ Panel {
             return;
         }
         const historyQuery = (explicitShell ? q.slice(1).trim() : q).toLowerCase();
-        const history = saved.history.slice().reverse()
+        const history = LauncherHistory.entries.slice().reverse()
             .filter(entry => {
-                if (entry.providerId === "shell" && !explicitShell)
-                    return false;
-                if (entry.providerId !== "shell" && explicitShell)
+                // Command-mode history only shows after ">", the rest only without it.
+                if (providerFor(entry.providerId)?.commandMode !== explicitShell)
                     return false;
                 return historyQuery === "" || String(entry.title).toLowerCase().startsWith(historyQuery);
             })
@@ -80,9 +45,9 @@ Panel {
         for (let i = 0; i < providerRepeater.count && next.length < limit; i++) {
             const loader = providerRepeater.itemAt(i);
             const provider = loader?.item;
-            if (!provider || typeof provider.search !== "function")
+            if (!provider)
                 continue;
-            if (explicitShell !== (provider.providerId === "shell"))
+            if (explicitShell !== provider.commandMode)
                 continue;
             const matches = provider.search(q, limit - next.length) || [];
             next = next.concat(matches);
@@ -105,36 +70,23 @@ Panel {
         selectedIndex = results.length > 0 ? Math.min(selectedIndex, results.length - 1) : 0;
     }
 
-    function record(entry: var): void {
-        if (entry.historyEligible === false)
-            return;
-        const old = saved.history.filter(item => item.key !== entry.key || item.providerId !== entry.providerId);
-        old.push({ providerId: entry.providerId, key: entry.key, title: entry.title, subtitle: entry.subtitle ?? "", value: entry.value ?? "" });
-        const size = Math.max(0, Config.launcher.historySize);
-        saved.history = size > 0 ? old.slice(-size) : [];
+    // The loaded provider with this id, or null.
+    function providerFor(providerId: string): var {
+        for (let i = 0; i < providerRepeater.count; i++) {
+            const provider = providerRepeater.itemAt(i)?.item;
+            if (provider?.providerId === providerId)
+                return provider;
+        }
+        return null;
     }
 
     function activate(entry: var): void {
         if (!entry)
             return;
 
-        if (entry.historyEntry) {
-            if (entry.providerId === "calculator") {
-                Quickshell.clipboardText = entry.value;
-                Panels.close();
-                return;
-            }
-        }
-
-        for (let i = 0; i < providerRepeater.count; i++) {
-            const provider = providerRepeater.itemAt(i)?.item;
-            if (provider?.providerId === entry.providerId && typeof provider.activate === "function") {
-                if (provider.activate(entry)) {
-                    record(entry);
-                    Panels.close();
-                }
-                return;
-            }
+        if (providerFor(entry.providerId)?.activate(entry)) {
+            LauncherHistory.record(entry);
+            Panels.close();
         }
     }
 
@@ -171,12 +123,11 @@ Panel {
         id: providerRepeater
         model: Config.launcher.providers
 
-        Loader {
-            required property string modelData
-            active: true
-            source: Registry.url("modules/launcher/providers", modelData)
+        EntryLoader {
+            required property var modelData
+            entry: modelData
+            folder: "modules/launcher/providers"
             onLoaded: root.updateResults()
-            onStatusChanged: if (status === Loader.Error) console.warn(`Launcher: provider '${modelData}' failed to load`)
 
             Connections {
                 target: item
@@ -187,8 +138,8 @@ Panel {
     }
 
     Connections {
-        target: saved
-        function onHistoryChanged(): void { root.updateResults(); }
+        target: LauncherHistory
+        function onEntriesChanged(): void { root.updateResults(); }
     }
 
     Column {
@@ -217,27 +168,23 @@ Panel {
                     event.accepted = true;
                 } else if (event.key === Qt.Key_Tab && root.results.length > 0) {
                     const result = root.results[root.selectedIndex];
-                    searchField.text = (result.providerId === "shell" ? "> " : "") + result.title;
+                    searchField.text = (root.providerFor(result.providerId)?.commandMode ? "> " : "") + result.title;
                     searchField.input.cursorPosition = searchField.text.length;
                     event.accepted = true;
                 }
             }
         }
 
-        Rectangle {
+        Divider {
             width: parent.width
-            height: 1
-            color: Theme.color.outline
         }
 
-        ListView {
+        StyledListView {
             id: resultsView
             width: parent.width
             height: Math.max(Theme.size.row, parent.height - searchField.height - Theme.spacing.sm - 1)
-            clip: true
             model: root.results
             currentIndex: root.selectedIndex
-            spacing: 2
 
             delegate: Item {
                 id: row

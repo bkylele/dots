@@ -1,11 +1,13 @@
 import QtQuick
 import qs.config
 import qs.services
+import qs.modules.launcher
 
 // Deliberate local command mode only: the user must type `>` before the shell
 // text. App metadata and configured command results never flow into this path.
-QtObject {
-    readonly property string providerId: "shell"
+LauncherProvider {
+    providerId: "shell"
+    commandMode: true
 
     function search(query: string, limit: int): var {
         if (!Config.launcher.allowShellCommands || !query.startsWith(">"))

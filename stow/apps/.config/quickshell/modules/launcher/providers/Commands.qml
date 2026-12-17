@@ -1,11 +1,12 @@
 import QtQuick
 import qs.config
 import qs.services
+import qs.modules.launcher
 
 // Configured commands are trusted user-authored argv arrays. They are passed
 // directly to the process as argv.
-QtObject {
-    readonly property string providerId: "commands"
+LauncherProvider {
+    providerId: "commands"
 
     function search(query: string, limit: int): var {
         const needle = query.trim().toLowerCase();

@@ -25,9 +25,11 @@ Singleton {
 
     readonly property var edgeNames: ["top", "bottom", "left", "right"]
 
-    // The edge hosting panel `id`, or "" if no edge lists it.
+    // The edge hosting panel `id`, or "" if no edge lists it or the panel's
+    // module is turned off (a config section of the same name with
+    // `enabled: false`, e.g. notifications.enabled).
     function edgeOf(id: string): string {
-        if (id === "notifications" && !Config.notifications.enabled)
+        if (Config[id]?.enabled === false)
             return "";
         return edgeNames.find(e => Config.edges[e].panels.includes(id)) ?? "";
     }

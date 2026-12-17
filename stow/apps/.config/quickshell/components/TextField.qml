@@ -10,6 +10,9 @@ StyledRect {
     property alias text: input.text
     property string placeholder: ""
     property bool password: false
+    // Keep the text out of input-method prediction and history. On by default
+    // for passwords; set it where an answer may be shown but is still secret.
+    property bool sensitive: password
 
     signal accepted
     signal keyPressed(KeyEvent event)
@@ -36,6 +39,7 @@ StyledRect {
         clip: true
         selectByMouse: true
         echoMode: root.password ? TextInput.Password : TextInput.Normal
+        inputMethodHints: root.sensitive ? Qt.ImhSensitiveData | Qt.ImhNoPredictiveText | Qt.ImhNoAutoUppercase : Qt.ImhNone
         onAccepted: root.accepted()
         Keys.onPressed: event => root.keyPressed(event)
 

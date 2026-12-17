@@ -15,12 +15,13 @@ Item {
     required property ShellScreen screen
 
     readonly property bool horizontal: edge === "top" || edge === "bottom"
-    readonly property var pillEntries: cfg.pill.filter(entry => {
-        const id = Registry.entryId(entry);
-        return (id !== "notifications" || Config.notifications.enabled)
-            && (!cfg.cyclePill || id !== "battery" || Battery.available);
-    })
-    readonly property bool hasPill: pillEntries.length > 0
+    // The loaded pill widgets that have something to show
+    // (PillWidget.available), in config order. (`children` also holds the
+    // Repeater, which has no `item`.)
+    readonly property var widgets: (cfg.cyclePill ? cycleContent : pillGrid).children
+        .filter(loader => loader.item?.available ?? false)
+    readonly property bool hasPill: widgets.length > 0
+    readonly property Item cycleWidget: cfg.cyclePill ? widgets[pillIndex] ?? null : null
     readonly property bool screenBusy: !!screen && Panels.selection?.screen === screen.name
     readonly property string target: screenBusy && Panels.edgeOf(Panels.selection.id) === edge ? Panels.selection.id : ""
     readonly property string primaryPanel: cfg.panels.find(id => Panels.edgeOf(id) === edge) ?? ""
@@ -46,8 +47,8 @@ Item {
 
     readonly property real pillW: horizontal ? Math.max(Theme.size.pill, pillGrid.implicitWidth, cycleWidth) + Theme.spacing.md * 2 : Theme.size.pill
     readonly property real pillH: horizontal ? Theme.size.pill : Math.max(Theme.size.pill, pillGrid.implicitHeight, cycleHeight) + Theme.spacing.md * 2
-    readonly property real cycleWidth: Math.max(0, ...cycleContent.children.map(item => item.implicitWidth))
-    readonly property real cycleHeight: Math.max(0, ...cycleContent.children.map(item => item.implicitHeight))
+    readonly property real cycleWidth: cfg.cyclePill ? Math.max(0, ...widgets.map(item => item.implicitWidth)) : 0
+    readonly property real cycleHeight: cfg.cyclePill ? Math.max(0, ...widgets.map(item => item.implicitHeight)) : 0
     readonly property real pillX: horizontal ? along(width, pillW) : hug(width, pillW)
     readonly property real pillY: horizontal ? hug(height, pillH) : along(height, pillH)
 
@@ -76,8 +77,8 @@ Item {
     }
 
     onTargetChanged: sync()
-    onPillEntriesChanged: {
-        if (pillIndex >= pillEntries.length)
+    onWidgetsChanged: {
+        if (pillIndex >= widgets.length)
             pillIndex = 0;
     }
     Component.onCompleted: sync()
@@ -102,7 +103,7 @@ Item {
         openingInputAccepted = false;
         openingTextInput.text = "";
         expanded = true;
-        if (loadedId === "launcher")
+        if (panel.acceptsOpeningInput)
             openingTextInput.forceActiveFocus();
         if (Theme.anim.enabled)
             openTimer.restart();
@@ -132,7 +133,7 @@ Item {
         if (expanded) {
             contentReady = true;
             panel?.opened();
-            if (loadedId === "launcher")
+            if (panel?.acceptsOpeningInput)
                 panel?.receiveOpeningInput(openingTextInput.text, openingInputAccepted);
         }
     }
@@ -155,8 +156,8 @@ Item {
         if (!preview)
             return;
         if (cfg.cyclePill && button === Qt.LeftButton) {
-            if (pillEntries.length > 1)
-                pillIndex = (pillIndex + 1) % pillEntries.length;
+            if (widgets.length > 1)
+                pillIndex = (pillIndex + 1) % widgets.length;
         } else if (primaryPanel) {
             Panels.open(primaryPanel, screen.name);
         }
@@ -326,19 +327,18 @@ Item {
                 id: pillGrid
 
                 anchors.centerIn: parent
-                columns: root.horizontal ? Math.max(1, root.pillEntries.length) : 1
+                columns: root.horizontal ? Math.max(1, root.cfg.pill.length) : 1
                 spacing: Theme.spacing.md
                 horizontalItemAlignment: Grid.AlignHCenter
                 verticalItemAlignment: Grid.AlignVCenter
 
                 Repeater {
-                    model: root.cfg.cyclePill ? [] : root.pillEntries
+                    model: root.cfg.cyclePill ? [] : root.cfg.pill
 
-                    EntryLoader {
-                        required property var modelData
-                        entry: modelData
-                        folder: "modules/edges/pills"
-                        context: ({ screen: root.screen, edge: root.edge })
+                    PillLoader {
+                        // The grid skips hidden items, so unavailable widgets
+                        // take no space.
+                        visible: item?.available ?? false
                     }
                 }
             }
@@ -349,18 +349,14 @@ Item {
                 anchors.fill: parent
 
                 Repeater {
-                    model: root.cfg.cyclePill ? root.pillEntries : []
+                    model: root.cfg.cyclePill ? root.cfg.pill : []
 
-                    EntryLoader {
-                        required property var modelData
-                        required property int index
+                    PillLoader {
+                        id: cycled
 
                         anchors.centerIn: parent
-                        opacity: index === root.pillIndex ? 1 : 0
+                        opacity: cycled === root.cycleWidget ? 1 : 0
                         visible: opacity > 0
-                        entry: modelData
-                        folder: "modules/edges/pills"
-                        context: ({ screen: root.screen, edge: root.edge })
 
                         Behavior on opacity { Anim { duration: Theme.anim.fast } }
                     }
@@ -390,13 +386,21 @@ Item {
         TextInput {
             id: openingTextInput
 
-            // Capture launcher keystrokes before the expanding panel becomes
-            // interactive. The real search field takes focus after opening.
+            // Capture keystrokes (launcher search) before the expanding panel
+            // becomes interactive; Panel.receiveOpeningInput() gets them.
             width: 1
             height: 1
             opacity: 0
-            enabled: root.expanded && !root.contentReady && root.loadedId === "launcher"
+            enabled: root.expanded && !root.contentReady && (root.panel?.acceptsOpeningInput ?? false)
             onAccepted: root.openingInputAccepted = true
         }
+    }
+
+    component PillLoader: EntryLoader {
+        required property var modelData
+
+        entry: modelData
+        folder: "modules/edges/pills"
+        context: ({ screen: root.screen, edge: root.edge })
     }
 }

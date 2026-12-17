@@ -22,7 +22,7 @@ qs ipc call help manual
 | `lock` | `lock`, `status` |
 | `session` | `lock`, `suspend`, `logout`, `reboot`, `poweroff` |
 | `wallpaper` | `open`, `toggle`, `next`, `previous` |
-| `debug` | `list`, `snapshot <window> <png-path>` |
+| `debug` | `list`, `snapshot <window> <png-path>`, `compile <qml-paths>` |
 | `help` | `manual` (prints the IPC manual) |
 
 Print the full manual at any time with `qs ipc call help manual`.

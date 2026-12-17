@@ -26,44 +26,44 @@ Singleton {
         function onPlaybackStateChanged(): void { root.changed(); }
     }
 
-    function toggle(): string {
-        if (!player?.canTogglePlaying)
-            return "playback toggle unavailable";
-        if (Exec.dryRun)
+    // Runs `act` on the player if it supports `what`; returns what happened,
+    // for IPC.
+    function control(supported: bool, what: string, act: var): string {
+        if (!supported)
+            return `${what} unavailable`;
+        if (!Exec.allowed(what))
             return "playback change skipped (dry run)";
-        player.togglePlaying();
+        const result = act(player);
         changed();
-        return player.isPlaying ? "playing" : "paused";
+        return result;
+    }
+
+    function toggle(): string {
+        return control(player?.canTogglePlaying ?? false, "playback toggle", p => {
+            p.togglePlaying();
+            return p.isPlaying ? "playing" : "paused";
+        });
     }
 
     function stop(): string {
-        if (!player?.canControl)
-            return "stop unavailable";
-        if (Exec.dryRun)
-            return "playback change skipped (dry run)";
-        player.stop();
-        changed();
-        return "stopped";
+        return control(player?.canControl ?? false, "stop", p => {
+            p.stop();
+            return "stopped";
+        });
     }
 
     function next(): string {
-        if (!player?.canGoNext)
-            return "next track unavailable";
-        if (Exec.dryRun)
-            return "playback change skipped (dry run)";
-        player.next();
-        changed();
-        return "next track";
+        return control(player?.canGoNext ?? false, "next track", p => {
+            p.next();
+            return "next track";
+        });
     }
 
     function previous(): string {
-        if (!player?.canGoPrevious)
-            return "previous track unavailable";
-        if (Exec.dryRun)
-            return "playback change skipped (dry run)";
-        player.previous();
-        changed();
-        return "previous track";
+        return control(player?.canGoPrevious ?? false, "previous track", p => {
+            p.previous();
+            return "previous track";
+        });
     }
 
     IpcHandler {

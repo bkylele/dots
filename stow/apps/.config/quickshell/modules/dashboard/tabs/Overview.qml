@@ -45,7 +45,7 @@ Item {
             columnSpacing: root.compact ? Theme.spacing.sm : Theme.spacing.xl
             rowSpacing: root.compact ? Theme.spacing.xs : Theme.spacing.md
 
-            Weather {
+            WeatherSummary {
                 Layout.row: 0
                 Layout.column: 0
                 Layout.columnSpan: root.compact ? 1 : 2

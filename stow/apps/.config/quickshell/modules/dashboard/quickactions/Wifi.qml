@@ -9,6 +9,6 @@ DashboardAction {
     label: "Wi-Fi"
     active: Networking.wifiEnabled
     disabled: !Networking.wifiHardwareEnabled
-    onTriggered: Dashboard.toggleWifi()
+    onTriggered: Wifi.toggle()
     onInspected: Dashboard.setDetail("wifi")
 }

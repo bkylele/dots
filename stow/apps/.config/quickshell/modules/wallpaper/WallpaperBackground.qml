@@ -36,7 +36,7 @@ Variants {
             anchors.fill: parent
             source: Wallpaper.currentUrl
             fillMode: Wallpaper.fillMode
-            sourceSize: Qt.size(modelData.width * 2, modelData.height * 2)
+            sourceSize: Qt.size((modelData?.width ?? 0) * 2, (modelData?.height ?? 0) * 2)
             asynchronous: true
             cache: true
             smooth: true

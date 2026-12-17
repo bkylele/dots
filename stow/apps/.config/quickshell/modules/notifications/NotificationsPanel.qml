@@ -53,32 +53,12 @@ Panel {
                 color: Theme.color.textMuted
             }
 
-            ListView {
+            NoticeList {
                 id: cards
 
                 anchors.fill: parent
-                clip: true
-                spacing: Theme.spacing.sm
-                boundsBehavior: Flickable.StopAtBounds
                 model: ScriptModel {
                     values: Notifs.history
-                }
-
-                remove: Transition {
-                    NumberAnimation {
-                        property: "x"
-                        to: cards.width
-                        duration: Theme.anim.normal
-                        easing.type: Theme.anim.standard
-                    }
-                }
-
-                removeDisplaced: Transition {
-                    NumberAnimation {
-                        property: "y"
-                        duration: Theme.anim.normal
-                        easing.type: Theme.anim.standard
-                    }
                 }
 
                 delegate: NoticeCard {

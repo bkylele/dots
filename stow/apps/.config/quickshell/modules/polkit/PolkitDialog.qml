@@ -102,7 +102,7 @@ Scope {
                         placeholder: root.flow?.inputPrompt || qsTr("Password")
                         password: !(root.flow?.responseVisible ?? false)
                         enabled: win.visible && (root.flow?.isResponseRequired ?? false)
-                        input.inputMethodHints: Qt.ImhSensitiveData | Qt.ImhNoPredictiveText | Qt.ImhNoAutoUppercase
+                        sensitive: true
                         onEnabledChanged: {
                             text = "";
                             if (enabled)

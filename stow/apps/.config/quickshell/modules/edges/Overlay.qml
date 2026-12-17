@@ -17,7 +17,7 @@ StyledWindow {
 
     required property ShellScreen modelData
 
-    readonly property bool open: Panels.selection?.screen === modelData.name
+    readonly property bool open: !!modelData && Panels.selection?.screen === modelData.name
     readonly property var slots: [top, bottom, left, right]
     readonly property EdgeSlot openSlot: slots.find(s => s.target !== "") ?? null
     readonly property bool movingOut: slots.some(slot => slot.retiring)
@@ -137,36 +137,26 @@ StyledWindow {
         }
     }
 
-    EdgeSlot {
+    Slot {
         id: top
-
-        anchors.fill: parent
         edge: "top"
-        cfg: Config.edges.top
-        screen: win.modelData
     }
-    EdgeSlot {
+    Slot {
         id: bottom
-
-        anchors.fill: parent
         edge: "bottom"
-        cfg: Config.edges.bottom
-        screen: win.modelData
     }
-    EdgeSlot {
+    Slot {
         id: left
-
-        anchors.fill: parent
         edge: "left"
-        cfg: Config.edges.left
-        screen: win.modelData
     }
-    EdgeSlot {
+    Slot {
         id: right
-
-        anchors.fill: parent
         edge: "right"
-        cfg: Config.edges.right
+    }
+
+    component Slot: EdgeSlot {
+        anchors.fill: parent
+        cfg: Config.edges[edge]
         screen: win.modelData
     }
 }

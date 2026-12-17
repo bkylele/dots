@@ -72,6 +72,7 @@ wallpaper
 debug
   list                  Print registered window keys
   snapshot <key> <path> Save a window snapshot as a PNG
+  compile <paths>       Compile QML files (comma-separated) and print errors
 
 Notifications, idle, and lock calls may be disabled by their config sections.
 Wallpaper selection cycles through images in quickshell/wallpapers. Tab cycles

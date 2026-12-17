@@ -22,10 +22,6 @@ Panel {
         return (currentIndex + offset + Wallpaper.count) % Wallpaper.count;
     }
 
-    function handleEscape(): bool {
-        return false;
-    }
-
     function opened(): void {
         forceActiveFocus();
     }

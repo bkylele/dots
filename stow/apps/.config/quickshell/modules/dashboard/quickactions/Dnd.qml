@@ -6,5 +6,5 @@ DashboardAction {
     icon: Notifs.dnd ? "bell_off" : "bell"
     label: "Quiet"
     active: Notifs.dnd
-    onTriggered: Dashboard.toggleDnd()
+    onTriggered: Notifs.toggleDnd()
 }

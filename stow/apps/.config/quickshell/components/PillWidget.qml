@@ -10,4 +10,11 @@ Item {
     property ShellScreen screen: null
     property string edge: "top"
     readonly property bool vertical: edge === "left" || edge === "right"
+
+    // False when the widget has nothing to show (no battery, module disabled):
+    // the pill leaves it out, a cycling pill skips it, and an edge whose
+    // widgets are all unavailable has no pill.
+    property bool available: true
+
+    visible: available
 }

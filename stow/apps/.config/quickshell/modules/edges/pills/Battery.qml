@@ -3,19 +3,22 @@ import qs.theme
 import qs.components
 import qs.services
 
-// Battery level. Hidden on machines without a battery.
+// Battery level. Unavailable on machines without a battery.
 // Options: showPercent (bool, default true).
 PillWidget {
     id: root
 
     property bool showPercent: true
 
-    visible: Battery.available
-    implicitWidth: visible ? row.implicitWidth : 0
-    implicitHeight: visible ? row.implicitHeight : 0
+    available: Battery.available
+    implicitWidth: row.implicitWidth
+    implicitHeight: row.implicitHeight
 
-    Component.onCompleted: Battery.refs++
-    Component.onDestruction: Battery.refs--
+    // Fresher readings only while the pill is actually on screen.
+    Ref {
+        service: Battery
+        active: root.visible
+    }
 
     Grid {
         id: row

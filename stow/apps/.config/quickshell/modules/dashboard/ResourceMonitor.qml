@@ -2,93 +2,25 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
-import Quickshell.Io
 import qs.components
-import qs.config
+import qs.services
 import qs.theme
 
 StyledRect {
     id: root
 
     property bool compact: false
-    property int cpuPercent: -1
-    property int memoryPercent: -1
-    property real temperature: -1
-    property string uptime: "—"
-    property real lastCpuTotal: 0
-    property real lastCpuIdle: 0
+    readonly property real uptimeSeconds: SystemStats.uptimeSeconds
+    readonly property string uptime: uptimeSeconds < 0 ? "—" : qsTr("%1h %2m").arg(Math.floor(uptimeSeconds / 3600)).arg(Math.floor(uptimeSeconds / 60) % 60)
 
     implicitHeight: content.implicitHeight + Theme.spacing.xs * 2
     radius: Theme.radius.lg
     color: Theme.color.card
 
-    FileView {
-        id: cpuFile
-
-        path: "/proc/stat"
-        printErrors: false
-        onLoaded: {
-            const times = text().split("\n")[0].trim().split(/\s+/).slice(1, 9).map(Number);
-            if (times.length < 5)
-                return;
-            const total = times.reduce((sum, time) => sum + time, 0);
-            const idle = times[3] + times[4];
-            const elapsed = total - root.lastCpuTotal;
-            if (root.lastCpuTotal > 0 && elapsed > 0)
-                root.cpuPercent = Math.round(100 * (1 - (idle - root.lastCpuIdle) / elapsed));
-            root.lastCpuTotal = total;
-            root.lastCpuIdle = idle;
-        }
-    }
-
-    FileView {
-        id: memoryFile
-
-        path: "/proc/meminfo"
-        printErrors: false
-        onLoaded: {
-            const contents = text();
-            const total = Number(contents.match(/^MemTotal:\s+(\d+)/m)?.[1]);
-            const available = Number(contents.match(/^MemAvailable:\s+(\d+)/m)?.[1]);
-            if (total > 0 && Number.isFinite(available))
-                root.memoryPercent = Math.round(100 * (total - available) / total);
-        }
-    }
-
-    FileView {
-        id: temperatureFile
-
-        path: "/sys/class/thermal/thermal_zone0/temp"
-        printErrors: false
-        onLoaded: {
-            const milliCelsius = Number(text().trim());
-            if (milliCelsius > 0)
-                root.temperature = milliCelsius / 1000;
-        }
-    }
-
-    FileView {
-        id: uptimeFile
-
-        path: "/proc/uptime"
-        printErrors: false
-        onLoaded: {
-            const seconds = Number(text().trim().split(/\s+/)[0]);
-            if (seconds > 0)
-                root.uptime = qsTr("%1h %2m").arg(Math.floor(seconds / 3600)).arg(Math.floor(seconds / 60) % 60);
-        }
-    }
-
-    Timer {
-        interval: Math.max(1, Config.dashboard.statsInterval) * 1000
-        running: root.visible && root.enabled
-        repeat: true
-        onTriggered: {
-            cpuFile.reload();
-            memoryFile.reload();
-            temperatureFile.reload();
-            uptimeFile.reload();
-        }
+    // The service samples only while a view like this one is showing.
+    Ref {
+        service: SystemStats
+        active: root.visible
     }
 
     ColumnLayout {
@@ -104,24 +36,24 @@ StyledRect {
             Layout.fillWidth: true
             icon: "cpu_64_bit"
             label: qsTr("CPU")
-            value: root.cpuPercent < 0 ? "—" : root.cpuPercent + "%"
-            fraction: root.cpuPercent / 100
+            value: SystemStats.cpuPercent < 0 ? "—" : SystemStats.cpuPercent + "%"
+            fraction: SystemStats.cpuPercent / 100
         }
 
         Meter {
             Layout.fillWidth: true
             icon: "memory"
             label: qsTr("Memory")
-            value: root.memoryPercent < 0 ? "—" : root.memoryPercent + "%"
-            fraction: root.memoryPercent / 100
+            value: SystemStats.memoryPercent < 0 ? "—" : SystemStats.memoryPercent + "%"
+            fraction: SystemStats.memoryPercent / 100
         }
 
         Meter {
             Layout.fillWidth: true
             icon: "thermometer"
             label: qsTr("Temperature")
-            value: root.temperature < 0 ? "—" : Math.round(root.temperature) + "°C"
-            fraction: root.temperature / 100
+            value: SystemStats.temperature < 0 ? "—" : Math.round(SystemStats.temperature) + "°C"
+            fraction: SystemStats.temperature / 100
         }
 
         StyledText {
