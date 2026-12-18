@@ -1,0 +1,13 @@
+// Minimal niri config for a nested test compositor (no shell autostart).
+hotkey-overlay {
+    skip-at-startup
+}
+animations {
+    off
+}
+binds {
+    Mod+Shift+E { quit; }
+}
+output "winit" {
+    scale 2
+}

@@ -347,8 +347,8 @@ If the new path's directories does not exist, create them."
  '(package-selected-packages
    '(avy company consult dashboard doom-modeline eldoc-box embark
          embark-consult evil-collection evil-commentary evil-escape
-         evil-surround helm-projectile magit org-bullets undo-fu
-         undo-fu-session undo-tree vertico vterm))
+         evil-surround helm-projectile magit nix-mode org-bullets
+         undo-fu undo-fu-session undo-tree vertico vterm))
  '(warning-suppress-log-types '((files missing-lexbind-cookie "~/.config/emacs/init.el"))))
 (custom-set-faces
  ;; custom-set-faces was added by Custom.

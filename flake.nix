@@ -45,7 +45,10 @@
         pkgs = import nixpkgs { system = "x86_64-linux"; };
       in
       {
-        my-neovim = pkgs.callPackage ./packages/neovim { };
+        neovim = pkgs.callPackage ./packages/neovim { };
+        emacs = pkgs.callPackage ./packages/emacs { };
+        niri = pkgs.callPackage ./packages/niri { };
+        quickshell = pkgs.callPackage ./packages/quickshell { };
       };
 
       templates = {

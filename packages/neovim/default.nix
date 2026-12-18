@@ -5,6 +5,10 @@
   lib,
   neovim-unwrapped,
   vimPlugins,
+  fzf,
+  ripgrep,
+  git,
+  fd,
 }:
 let
   nvimPlugins = with vimPlugins; [
@@ -18,13 +22,14 @@ let
     luasnip
     vim-snippets
     fzf-lua
-    codecompanion-nvim
 
     # language specific
     typst-preview-nvim
     lean-nvim
     render-markdown-nvim
   ];
+
+  runtimeDeps = [ git fzf ripgrep fd ];
 
   packpath = runCommandLocal "packpath" { } ''
     mkdir -p $out/pack/nvim/{start,opt}
@@ -45,6 +50,7 @@ symlinkJoin {
   nativeBuildInputs = [ makeWrapper ];
   postBuild = ''
     wrapProgram $out/bin/nvim \
+      --prefix PATH : ${lib.makeBinPath runtimeDeps} \
       --add-flags "--cmd 'set packpath^=${packpath}'" \
       --add-flags "--cmd 'set runtimepath^=${nvimConfigPath}'" \
       --add-flags "-u ${nvimConfigPath}/init.lua"

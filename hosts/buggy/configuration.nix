@@ -58,16 +58,10 @@
 
   networking.hostName = "buggy";
 
-  services.openssh.enable = true;
-
   networking.networkmanager.enable = true;
   hardware.bluetooth.enable = true;
-  services.power-profiles-daemon.enable = true;
 
   i18n.defaultLocale = "en_US.UTF-8";
-
-  # Automatically determine timezone based on a geolocation service
-  services.automatic-timezoned.enable = true;
 
   environment.sessionVariables = rec {
     XDG_BIN_HOME = "$HOME/.local/bin";
@@ -91,48 +85,55 @@
     nerd-fonts.jetbrains-mono
   ];
 
+  services = {
+    openssh.enable = true;
+    power-profiles-daemon.enable = true;
+    automatic-timezoned.enable = true;
+    displayManager.gdm.enable = true;
+    udev.packages = [ pkgs.vial ]; # udev rule for Vial to access keyboard hidraw device
+    keyd = {
+      enable = true;
+      keyboards.default = {
+        ids = [ "*" ];
+        settings.main = {
+          capslock = "overload(control, esc)"; # capslock -> ctrl
+        };
+      };
+    };
+    tailscale = {
+      enable = true;
+      extraSetFlags = [ "--operator=brian" ];
+    };
+    emacs = {
+      enable = true;
+      defaultEditor = true;
+      package = inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.emacs;
+    };
+  };
+
   programs = {
     nh.enable = true;
     nix-index-database.comma.enable = true;
     direnv.enable = true;
     git.enable = true;
+    niri = {
+      enable = true;
+      package = inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.niri;
+    };
+
     firefox.enable = true;
     steam.enable = true;
-    niri.enable = true;
+    kdeconnect.enable = true;
   };
 
-  services.emacs = {
-    enable = true;
-    defaultEditor = true;
-    package = pkgs.emacs-pgtk;
-  };
-
-  services.displayManager.gdm.enable = true;
   nixpkgs.config.allowUnfree = true;
-  programs.kdeconnect.enable = true;
-
-  # udev rule for Vial to access keyboard hidraw device
-  services.udev.packages = [ pkgs.vial ];
-
-  services.keyd = {
-    enable = true;
-    keyboards.default = {
-      ids = [ "*" ];
-      settings.main = {
-        capslock = "overload(control, esc)"; # capslock -> ctrl
-      };
-    };
-  };
-
-  services.tailscale = {
-    enable = true;
-    extraSetFlags = [ "--operator=brian" ];
-  };
 
   users.users.brian.packages = with pkgs; [
+    inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.neovim
+    inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.quickshell
+    # quickshell
     bash
     kitty
-    neovim-unwrapped
     bc
     zoxide
     fzf
@@ -146,7 +147,6 @@
     codex-acp
     gh
 
-    quickshell
     qutebrowser
     wl-clipboard
     xournalpp
