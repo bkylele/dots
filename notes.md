@@ -16,3 +16,4 @@
 - niri
     - file picker
 
+- git

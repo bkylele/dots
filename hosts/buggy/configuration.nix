@@ -63,10 +63,23 @@
 
   i18n.defaultLocale = "en_US.UTF-8";
 
-  environment.sessionVariables = rec {
-    XDG_BIN_HOME = "$HOME/.local/bin";
-    PATH = [ "${XDG_BIN_HOME}" ];
-    HISTFILE = "$HOME/.local/state/.bash_history";
+  environment = {
+    sessionVariables = rec {
+      XDG_BIN_HOME = "$HOME/.local/bin";
+      PATH = [ "${XDG_BIN_HOME}" ];
+      HISTFILE = "$HOME/.local/state/.bash_history";
+    };
+    etc."xdg/user-dirs.defaults".text = ''
+      DOWNLOAD=dl
+      DESKTOP=dtop
+      DOCUMENTS=dox
+      MUSIC=muzc
+      PICTURES=pix
+      VIDEOS=vidz
+      TEMPLATES=dox
+      PUBLICSHARE=dox
+      PROJECTS=prjx
+    ''; 
   };
 
   users.users.brian = {
