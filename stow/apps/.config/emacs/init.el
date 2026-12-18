@@ -158,10 +158,9 @@ If the new path's directories does not exist, create them."
   (define-key evil-normal-state-map (kbd "U") 'evil-redo)
 
   ;; (evil-define-key 'normal 'global (kbd "f") 'avy-goto-word-1)
-  ;; (setq avy-timeout-seconds 0.3)
-  ;; (evil-define-key 'normal 'global (kbd "f") 'avy-goto-char-timer)
-  (evil-define-key 'normal 'global (kbd "f") 'avy-goto-char)
-  (evil-define-key 'normal 'global (kbd "<leader>f") 'avy-goto-line)
+  ;; (evil-define-key 'normal 'global (kbd "f") 'avy-goto-char)
+  (setq avy-timeout-seconds 0.3)
+  (evil-define-key 'normal 'global (kbd "<leader>f") 'avy-goto-char-timer)
 
   (evil-define-key 'normal 'global (kbd "<leader>b") 'consult-buffer)
   (evil-define-key 'normal 'global (kbd "<leader>ps") 'consult-ripgrep)
