@@ -1,6 +1,7 @@
 {
   inputs,
   pkgs,
+  lib,
   ...
 }:
 {
@@ -57,7 +58,6 @@
   ];
 
   networking.hostName = "buggy";
-
   networking.networkmanager.enable = true;
   hardware.bluetooth.enable = true;
 
@@ -111,10 +111,23 @@
     };
   };
 
+  systemd.user.services = {
+    emacs.restartIfChanged = lib.mkForce true;
+    quickshell = {
+      wantedBy = [ "graphical-session.target" ];
+      partOf = [ "graphical-session.target" ];
+      enableDefaultPath = false;
+      serviceConfig = {
+        ExecStart = "${inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.quickshell}/bin/quickshell";
+        Restart = "on-failure";
+      };
+    };
+  };
+
   programs = {
     nh.enable = true;
     nix-index-database.comma.enable = true;
-    direnv.enable = true;
+    # direnv.enable = true;
     git.enable = true;
     niri = {
       enable = true;
@@ -126,17 +139,26 @@
     kdeconnect.enable = true;
   };
 
+
+  xdg.mime = {
+    enable = true;
+    defaultApplications = {
+      "text/html" = "org.qutebrowser.qutebrowser.desktop";
+      "application/xhtml+xml" = "org.qutebrowser.qutebrowser.desktop";
+      "x-scheme-handler/http" = "org.qutebrowser.qutebrowser.desktop";
+      "x-scheme-handler/https" = "org.qutebrowser.qutebrowser.desktop";
+      "application/pdf" = "org.pwmt.zathura-pdf-mupdf.desktop";
+    };
+  };
+
   nixpkgs.config.allowUnfree = true;
 
   users.users.brian.packages = with pkgs; [
     inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.neovim
     inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.quickshell
-    # quickshell
-    bash
-    kitty
+    inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.bash
+    inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.kitty
     bc
-    zoxide
-    fzf
     htop
     ripgrep
     fd

@@ -20,6 +20,7 @@
       ...
     }@inputs:
     {
+
       nixosConfigurations = {
         buggy = nixpkgs.lib.nixosSystem {
           specialArgs = { inherit inputs; };
@@ -44,11 +45,13 @@
       let
         pkgs = import nixpkgs { system = "x86_64-linux"; };
       in
-      {
-        neovim = pkgs.callPackage ./packages/neovim { };
-        emacs = pkgs.callPackage ./packages/emacs { };
-        niri = pkgs.callPackage ./packages/niri { };
-        quickshell = pkgs.callPackage ./packages/quickshell { };
+      rec {
+        neovim     = pkgs.callPackage ./packages/neovim      { };
+        emacs      = pkgs.callPackage ./packages/emacs       { };
+        quickshell = pkgs.callPackage ./packages/quickshell  { };
+        bash       = pkgs.callPackage ./packages/bash        { };
+        kitty      = pkgs.callPackage ./packages/kitty       { inherit bash; };
+        niri       = pkgs.callPackage ./packages/niri        { };
       };
 
       templates = {

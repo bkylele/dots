@@ -273,8 +273,6 @@ binds {
 
 // ====== https://niri-wm.github.io/niri/Configuration:-Miscellaneous ======
 
-spawn-at-startup "qs"
-
 // disable "Important Hotkeys" pop-up at startup
 // hotkey-overlay {
 //     skip-at-startup

@@ -18,8 +18,10 @@ StyledWindow {
     implicitWidth: Math.min((Niri.focusedScreen?.width ?? 400) - Theme.spacing.xl * 2, kind === "media" ? 420 : 300)
     implicitHeight: content.implicitHeight
     visible: showing && !Lock.locked && Niri.focusedScreen !== null
-    anchors.bottom: true
-    margins.bottom: Theme.size.pill + Theme.spacing.lg
+    anchors.top: kind === "media"
+    anchors.bottom: kind !== "media"
+    margins.top: kind === "media" ? Theme.size.pill + Theme.spacing.lg : 0
+    margins.bottom: kind !== "media" ? Theme.size.pill + Theme.spacing.lg : 0
     exclusionMode: ExclusionMode.Ignore
     WlrLayershell.layer: WlrLayer.Overlay
     screen: Niri.focusedScreen

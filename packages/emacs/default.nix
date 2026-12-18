@@ -9,7 +9,6 @@ let
     use-package
     evil
     evil-collection
-    evil-escape
     evil-surround
     evil-commentary
     undo-tree

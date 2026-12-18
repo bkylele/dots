@@ -148,9 +148,11 @@
   (evil-define-key 'normal 'global (kbd "<leader>f") 'avy-goto-char-timer)
 
   (evil-define-key 'normal 'global (kbd "<leader>b") 'consult-buffer)
+  (evil-define-key 'normal 'global (kbd "<leader>pv") 'dired-jump)
   (evil-define-key 'normal 'global (kbd "<leader>ps") 'consult-ripgrep)
   (evil-define-key 'normal 'global (kbd "<leader>pf") 'consult-find)
 
+  (evil-define-key 'normal 'global (kbd "<leader>a") 'embark-act)
   (evil-define-key 'normal 'global (kbd "<leader>t") 'tab-bar-transient)
   (evil-define-key 'normal 'global (kbd "<leader>g") 'magit-status)
   (evil-define-key 'normal 'global (kbd "<leader>SPC") 'execute-extended-command))
@@ -158,11 +160,6 @@
 (use-package evil-collection
   :config
   (evil-collection-init))
-
-(use-package evil-escape
-  :config
-  (evil-escape-mode)
-  (setq-default evil-escape-key-sequence "jk"))
 
 (use-package evil-surround
   :config
@@ -175,7 +172,7 @@
 (use-package undo-tree
   :init
   (setq undo-tree-history-directory-alist
-        `(("." . ,(expand-file-name "undo-tree-history" user-emacs-directory))))
+        `(("." . "~/.local/state/emacs/undo-tree/")))
   :config
   (global-undo-tree-mode)
   (evil-define-key 'normal 'global (kbd "<leader>u") 'undo-tree-visualize))
@@ -192,7 +189,6 @@
 (use-package embark
   :demand t
   :after (avy embark-consult)
-  :bind (("C-c a" . embark-act))        ; bind this to an easy key to hit
   :init
   ;; Add the option to run embark when using avy
   (defun bedrock/avy-action-embark (pt)
