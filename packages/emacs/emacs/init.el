@@ -148,11 +148,9 @@
   (evil-define-key 'normal 'global (kbd "<leader>s") (lambda () (interactive) (evil-ex "%s/")))
   (evil-define-key 'visual 'global (kbd "<leader>s") (lambda () (interactive) (evil-ex "s/")))
 
-  ;; (evil-define-key 'normal 'global (kbd "f") 'avy-goto-word-1)
-  ;; (evil-define-key 'normal 'global (kbd "f") 'avy-goto-char)
-  (setq avy-timeout-seconds 0.3)
   (evil-define-key 'normal 'global (kbd "<leader>f") 'avy-goto-char-timer)
   (evil-define-key 'normal 'global (kbd "<leader>d") 'avy-kill-whole-line)
+  (evil-define-key 'normal 'global (kbd "<leader>y") 'avy-kill-ring-save-whole-line)
 
   (evil-define-key 'normal 'global (kbd "<leader>b") 'consult-buffer)
   (evil-define-key 'normal 'global (kbd "<leader>pv") 'dired-jump)
@@ -181,7 +179,9 @@
   (global-undo-tree-mode)
   (evil-define-key 'normal 'global (kbd "<leader>u") 'undo-tree-visualize))
 
-(use-package avy)
+(use-package avy
+  :config
+  (setq avy-timeout-seconds 0.3))
 
 ;;;
 ;;; Projects and IDE features
@@ -206,14 +206,7 @@
 
   ;; After invoking avy-goto-char-timer, hit "." to run embark at the next
   ;; candidate you select
-  (setf (alist-get ?. avy-dispatch-alist) 'bedrock/avy-action-embark)
-
-  :config
-  ;; Replace which-key-mode with a completing-read menu that does
-  ;; approximately the same thing
-  (which-key-mode -1)
-  (setopt embark-auto-prefix-help-delay 1.0)
-  (embark-auto-prefix-help-mode))
+  (setf (alist-get ?. avy-dispatch-alist) 'bedrock/avy-action-embark))
 
 ; (use-package eglot
 ;   :hook
@@ -245,12 +238,13 @@
   (doom-modeline-mode))
 
 (use-package dashboard
-  :config
-  (dashboard-setup-startup-hook)
+  :init
   (setq initial-buffer-choice 'dashboard-open)
   (setq dashboard-startup-banner 'logo)
   (setq dashboard-center-context t)
-  (setq dashboard-vertically-center-content t))
+  (setq dashboard-vertically-center-content t)
+  :config
+  (dashboard-setup-startup-hook))
 
 ;;;
 ;;; Misc
@@ -293,7 +287,7 @@
     [[""
       ("q" "done" transient-quit-one)]]))
 
-;; (use-package vterm
+;; (use-package vte
 ;;   :ensure t)
 
 ; (use-package org
@@ -307,21 +301,3 @@
 
 ;; Reset gc to default threshold
 (setq gc-cons-threshold (* 2 1000 1000))
-
-
-(custom-set-variables
- ;; custom-set-variables was added by Custom.
- ;; If you edit it by hand, you could mess it up, so be careful.
- ;; Your init file should contain only one such instance.
- ;; If there is more than one, they won't work right.
- '(custom-safe-themes
-   '("5a0ddbd75929d24f5ef34944d78789c6c3421aa943c15218bac791c199fc897d"
-     "c46651ab216eb31e699be1bd5e6df8229b08005b534194c1ea92519b09661d71"
-     default))
- '(helm-minibuffer-history-key "M-p")
- '(package-selected-packages
-   '(avy company consult dashboard doom-modeline eldoc-box embark
-         embark-consult evil-collection evil-commentary evil-escape
-         evil-surround helm-projectile magit org-bullets undo-fu
-         undo-fu-session undo-tree vertico vterm))
- '(warning-suppress-log-types '((files missing-lexbind-cookie "~/.config/emacs/init.el"))))
