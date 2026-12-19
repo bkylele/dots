@@ -57,7 +57,7 @@
 (setopt recentf-save-file "~/.local/state/emacs/recentf.eld")
 (setopt tramp-backup-directory-alist `(("~/.local/state/emacs/")))
 ;; transient
-;; undo-tree-hist
+(setq undo-tree-history-directory-alist `(("." . "~/.local/state/emacs/undo-tree/")))
 
 ;; Save existing clipboard content to the kill ring---useful if you've
 ;; copied something from an external program and then kill some text
@@ -130,22 +130,29 @@
 (use-package evil
   :init
   (setq evil-want-keybinding nil)
+  (setq evil-want-minibuffer t)
+  (put 'evil-default-state 'permanent-local t) ;; work around for bug with evil in minibuffer
+  (put 'evil-echo-state 'permanent-local t)
   (setq evil-want-C-u-scroll t)
   (setq evil-undo-system 'undo-tree)
   :config
   (evil-mode)
-
-  (evil-set-leader nil (kbd "SPC"))
 
   (define-key evil-motion-state-map (kbd "K") 'nil)
 
   (define-key evil-normal-state-map (kbd "u") 'evil-undo)
   (define-key evil-normal-state-map (kbd "U") 'evil-redo)
 
+  (evil-set-leader nil (kbd "SPC"))
+
+  (evil-define-key 'normal 'global (kbd "<leader>s") (lambda () (interactive) (evil-ex "%s/")))
+  (evil-define-key 'visual 'global (kbd "<leader>s") (lambda () (interactive) (evil-ex "s/")))
+
   ;; (evil-define-key 'normal 'global (kbd "f") 'avy-goto-word-1)
   ;; (evil-define-key 'normal 'global (kbd "f") 'avy-goto-char)
   (setq avy-timeout-seconds 0.3)
   (evil-define-key 'normal 'global (kbd "<leader>f") 'avy-goto-char-timer)
+  (evil-define-key 'normal 'global (kbd "<leader>d") 'avy-kill-whole-line)
 
   (evil-define-key 'normal 'global (kbd "<leader>b") 'consult-buffer)
   (evil-define-key 'normal 'global (kbd "<leader>pv") 'dired-jump)
@@ -170,9 +177,6 @@
   (evil-commentary-mode))
 
 (use-package undo-tree
-  :init
-  (setq undo-tree-history-directory-alist
-        `(("." . "~/.local/state/emacs/undo-tree/")))
   :config
   (global-undo-tree-mode)
   (evil-define-key 'normal 'global (kbd "<leader>u") 'undo-tree-visualize))
@@ -211,25 +215,6 @@
   (setopt embark-auto-prefix-help-delay 1.0)
   (embark-auto-prefix-help-mode))
 
-; (use-package company
-;   :ensure t
-;   :config
-;   (setq company-idle-delay 0.1)
-;   (setq company-minimum-prefix-length 2))
-
-; (use-package flymake
-;   :ensure t
-;   :config
-;   (setq flymake-fringe-indicator-position 'right-fringe
-;         flymake-suppress-zero-counters t
-;         flymake-show-diagnostics-at-point 'except-flymake)
-;   (set-face-attribute 'flymake-error nil :underline '(:color "red" :style wave))
-;   (set-face-attribute 'flymake-warning nil :underline '(:color "yellow" :style wave))
-;   (set-face-attribute 'flymake-note nil :underline '(:color "blue" :style wave)))
-
-; (use-package eldoc-box
-;   :ensure t)
-
 ; (use-package eglot
 ;   :hook
 ;   (
@@ -255,22 +240,17 @@
 ;;; Theme and appearance
 ;;;
 
-; (load-theme 'gruvbox-dark-medium t)
+(use-package doom-modeline
+  :config
+  (doom-modeline-mode))
 
-; (use-package doom-modeline
-;   :ensure t
-;   :config
-;   (doom-modeline-mode))
-
-; (use-package dashboard
-;   :ensure t
-;   :config
-;   (dashboard-setup-startup-hook)
-;   (setq dashboard-startup-banner 'logo)
-;   (setq dashboard-center-context t)
-;   (setq dashboard-vertically-center-content t)
-;   )
-
+(use-package dashboard
+  :config
+  (dashboard-setup-startup-hook)
+  (setq initial-buffer-choice 'dashboard-open)
+  (setq dashboard-startup-banner 'logo)
+  (setq dashboard-center-context t)
+  (setq dashboard-vertically-center-content t))
 
 ;;;
 ;;; Misc
@@ -278,13 +258,22 @@
 
 (use-package nix-mode)
 
-;; (use-package vterm
-;;   :ensure t)
-
 (use-package which-key
   :config
   (which-key-mode)
   (setq which-key-idle-delay 0.2))
+
+(use-package marginalia
+  :bind (:map minibuffer-local-map
+              ("M-A" . marginalia-cycle))
+  :config
+  (marginalia-mode))
+
+(use-package vertico
+  :config
+  (vertico-mode)
+  (keymap-set vertico-map "C-k" #'vertico-previous)
+  (keymap-set vertico-map "C-j" #'vertico-next))
 
 (use-package transient
   :config
@@ -303,6 +292,9 @@
       ("u" "rename tab" tab-undo)]]
     [[""
       ("q" "done" transient-quit-one)]]))
+
+;; (use-package vterm
+;;   :ensure t)
 
 ; (use-package org
 ;   :config

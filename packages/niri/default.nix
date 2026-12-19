@@ -6,10 +6,7 @@
 }:
 let
   config = writeText "niri-config.kdl" (
-    builtins.replaceStrings
-      [ "~/.config/niri/" ]
-      [ "${./niri}/" ]
-      (builtins.readFile ./niri/config.kdl)
+    builtins.replaceStrings [ "~/.config/niri/" ] [ "${./niri}/" ] (builtins.readFile ./niri/config.kdl)
   );
 in
 symlinkJoin {

@@ -29,7 +29,12 @@ let
     render-markdown-nvim
   ];
 
-  runtimeDeps = [ git fzf ripgrep fd ];
+  runtimeDeps = [
+    git
+    fzf
+    ripgrep
+    fd
+  ];
 
   packpath = runCommandLocal "packpath" { } ''
     mkdir -p $out/pack/nvim/{start,opt}

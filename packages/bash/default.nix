@@ -18,7 +18,13 @@ symlinkJoin {
   passthru = { inherit initFile; };
   postBuild = ''
     wrapProgram "$out/bin/bash" \
-      --prefix PATH : ${lib.makeBinPath [ zoxide fzf direnv ]} \
+      --prefix PATH : ${
+        lib.makeBinPath [
+          zoxide
+          fzf
+          direnv
+        ]
+      } \
       --add-flags "--init-file ${initFile}"
   '';
 }
