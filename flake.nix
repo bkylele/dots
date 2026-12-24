@@ -10,6 +10,11 @@
       url = "github:nix-community/nix-index-database";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    nix-bubblewrap = {
+      url = "github:fgaz/nix-bubblewrap";
+      flake = false;
+    };
   };
 
   outputs =
@@ -43,7 +48,10 @@
 
       packages.x86_64-linux =
       let
-        pkgs = import nixpkgs { system = "x86_64-linux"; };
+        pkgs = import nixpkgs {
+          system = "x86_64-linux";
+          config.allowUnfree = true;
+        };
       in
       rec {
         neovim     = pkgs.callPackage ./packages/neovim      { };
@@ -52,6 +60,7 @@
         bash       = pkgs.callPackage ./packages/bash        { };
         kitty      = pkgs.callPackage ./packages/kitty       { inherit bash; };
         niri       = pkgs.callPackage ./packages/niri        { };
+        claude     = pkgs.callPackage ./packages/claude      { nix-bubblewrap = import inputs.nix-bubblewrap { inherit pkgs; }; };
       };
 
       templates = {

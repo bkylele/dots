@@ -173,6 +173,7 @@
     inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.kitty
     bc
     htop
+    btop
     ripgrep
     fd
     nodejs

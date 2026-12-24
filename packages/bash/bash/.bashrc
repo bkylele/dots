@@ -19,11 +19,13 @@ alias vi='emacsclient -nw'
 alias open='xdg-open'
 alias kssh='kitten +kitten ssh'
 
-alias bashconf='cd ~/dots/stow/apps/ && vi .bashrc && source .bashrc && cd -'
-alias viconf='cd ~/dots/stow/apps/.config/nvim/ && vi init.lua && cd -'
+PKGSDIR=~/dots/packages/
+alias bashconf='cd $PKGSDIR/bash && vi bash/.bashrc && source bash/.bashrc && cd -'
+alias viconf='cd $PKGSDIR/nvim/ && vi init.lua && cd -'
 alias nixconf='cd ~/dots/ && vi ~/dots/hosts/buggy/configuration.nix && cd -'
-alias nixsw='nh os switch ~/dots/#buggy -j7'
-alias nixservsw='nh os switch ~/dots/#wapol --target-host brian@wapol -j7'
+
+alias nixs='nh os switch ~/dots/#buggy -j7'
+alias nixservs='nh os switch ~/dots/#wapol --target-host brian@wapol -j7'
 
 eval "$(fzf --bash)"
 eval "$(zoxide init bash)"
