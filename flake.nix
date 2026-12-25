@@ -60,7 +60,7 @@
         bash       = pkgs.callPackage ./packages/bash        { };
         kitty      = pkgs.callPackage ./packages/kitty       { inherit bash; };
         niri       = pkgs.callPackage ./packages/niri        { };
-        claude     = pkgs.callPackage ./packages/claude      { nix-bubblewrap = import inputs.nix-bubblewrap { inherit pkgs; }; };
+        claude     = pkgs.callPackage ./packages/claude      { };
       };
 
       templates = {

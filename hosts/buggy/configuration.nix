@@ -57,8 +57,10 @@
     }
   ];
 
-  networking.hostName = "buggy";
-  networking.networkmanager.enable = true;
+  networking = {
+    hostName = "buggy";
+    networkmanager.enable = true;
+  };
   hardware.bluetooth.enable = true;
 
   i18n.defaultLocale = "en_US.UTF-8";
@@ -98,6 +100,8 @@
     nerd-fonts.jetbrains-mono
   ];
 
+  nixpkgs.config.allowUnfree = true;
+
   services = {
     openssh.enable = true;
     power-profiles-daemon.enable = true;
@@ -124,6 +128,20 @@
     };
   };
 
+  programs = {
+    nh.enable = true;
+    nix-index-database.comma.enable = true;
+    direnv.enable = true;
+    git.enable = true; # I'd rather configure git declaratively
+    niri = {
+      enable = true;
+      package = inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.niri;
+    };
+    firefox.enable = true;
+    steam.enable = true;
+    kdeconnect.enable = true;
+  };
+
   systemd.user.services = {
     emacs.restartIfChanged = lib.mkForce true;
     quickshell = {
@@ -137,22 +155,6 @@
     };
   };
 
-  programs = {
-    nh.enable = true;
-    nix-index-database.comma.enable = true;
-    # direnv.enable = true;
-    git.enable = true;
-    niri = {
-      enable = true;
-      package = inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.niri;
-    };
-
-    firefox.enable = true;
-    steam.enable = true;
-    kdeconnect.enable = true;
-  };
-
-
   xdg.mime = {
     enable = true;
     defaultApplications = {
@@ -164,21 +166,17 @@
     };
   };
 
-  nixpkgs.config.allowUnfree = true;
-
   users.users.brian.packages = with pkgs; [
     inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.neovim
     inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.quickshell
     inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.bash
     inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.kitty
+    inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.claude
     bc
     htop
     btop
     ripgrep
     fd
-    nodejs
-    claude-code
-    claude-agent-acp
     codex
     codex-acp
     gh
@@ -187,9 +185,10 @@
     wl-clipboard
     xournalpp
     zathura
-    # zathura_mupdf
     # stremio-linux-shell # fix
     # losange # stremio, need to wrap
+    # xwayland
+    # xwayland-satellite
     vial
     vesktop
     slack
