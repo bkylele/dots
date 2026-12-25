@@ -15,7 +15,7 @@ alias ls='ls --group-directories-first --color=auto'
 alias la='ls -lvah'
 alias ll='ls -lvh'
 alias l='la'
-alias vi='emacsclient -nw'
+alias vi='emacsclient -c --no-wait'
 alias open='xdg-open'
 alias kssh='kitten +kitten ssh'
 

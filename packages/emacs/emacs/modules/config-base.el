@@ -45,6 +45,9 @@
 (setopt backup-directory-alist `(("." . "~/.local/state/emacs/backups")))
 (setopt auto-save-list-file-prefix "~/.local/state/emacs/auto-save-list/.saves-")
 (setopt recentf-save-file "~/.local/state/emacs/recentf.eld")
+(setopt bookmark-default-file "~/.local/state/emacs/bookmarks")
+(setopt bookmark-save-flag 1)           ; save on every change, not only on exit
+(make-directory "~/.local/state/emacs/" t)
 (setopt tramp-backup-directory-alist `(("~/.local/state/emacs/")))
 ;; transient
 (setq undo-tree-history-directory-alist `(("." . "~/.local/state/emacs/undo-tree/")))
@@ -107,5 +110,8 @@
 (setopt display-time-format "%a %F %I:%M:%S %p")
 (setopt display-time-interval 1)
 (display-time-mode)
+
+;; .pl is Prolog, not Perl
+(add-to-list 'auto-mode-alist '("\\.pl\\'" . prolog-mode))
 
 (provide 'config-base)

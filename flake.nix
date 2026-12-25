@@ -10,11 +10,6 @@
       url = "github:nix-community/nix-index-database";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-
-    nix-bubblewrap = {
-      url = "github:fgaz/nix-bubblewrap";
-      flake = false;
-    };
   };
 
   outputs =

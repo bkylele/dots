@@ -31,8 +31,8 @@
     flags = [
         "--print-build-logs"
         "--commit-lock-file"
-        "--max-jobs 2"
-        "--cores 2"
+        "--max-jobs 1"
+        "--cores 1"
     ];
     dates = "weekly";
     randomizedDelaySec = "1d";
@@ -107,6 +107,9 @@
     power-profiles-daemon.enable = true;
     automatic-timezoned.enable = true;
     displayManager.gdm.enable = true;
+    # GDM's greeter (mutter) reads the lid state from UPower; without it, it
+    # assumes the lid is open and keeps the laptop panel as the primary display.
+    upower.enable = true;
     udev.packages = [ pkgs.vial ]; # udev rule for Vial to access keyboard hidraw device
     keyd = {
       enable = true;
@@ -187,8 +190,7 @@
     zathura
     # stremio-linux-shell # fix
     # losange # stremio, need to wrap
-    # xwayland
-    # xwayland-satellite
+    xwayland-satellite
     vial
     vesktop
     slack
