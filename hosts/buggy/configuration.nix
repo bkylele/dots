@@ -7,7 +7,7 @@
 {
   imports = [
     ./hardware-configuration.nix
-    ./hardware-extra.nix
+    ../../modules/nixos/surface.nix
     ../../modules/nixos/surface-ov5693-front-camera.nix
   ];
 

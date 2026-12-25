@@ -42,5 +42,6 @@
     SUBSYSTEM=="iio", KERNELS=="HID-SENSOR-200041.4.auto", ENV{IIO_SENSOR_PROXY_TYPE}="iio-poll-als"
   '';
 
+  # This did something at one point
   services.thermald.enable = true;
 }
