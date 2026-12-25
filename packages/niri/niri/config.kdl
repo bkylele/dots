@@ -135,12 +135,8 @@ window-rule {
 binds {
     Mod+Shift+Slash { show-hotkey-overlay; }
 
-    // Mod+Alt+L hotkey-overlay-title="Lock the screen"  { spawn "hyprlock"; }
-    // Mod+Alt+I hotkey-overlay-title="Toggle idle daemon" { spawn "~/.config/niri/toggle_idle.sh"; }
-
     Mod+Q repeat=false { close-window; }
     Mod+O repeat=false { toggle-overview; }
-    Mod+Shift+Ctrl+Backspace repeat=false { spawn "~/.config/niri/power_menu.sh"; }
 
     Mod+T hotkey-overlay-title="Open a Terminal"            { spawn "kitty"; }
     Mod+B hotkey-overlay-title="Open a Browser"             { spawn "qutebrowser"; }
@@ -152,10 +148,10 @@ binds {
     XF86AudioMute        allow-when-locked=true { spawn-sh "qs ipc call audio toggleMute"; }
     XF86AudioMicMute     allow-when-locked=true { spawn-sh "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"; }
 
-    XF86AudioPlay        allow-when-locked=true { spawn-sh ", playerctl play-pause"; }
-    XF86AudioStop        allow-when-locked=true { spawn-sh ", playerctl stop"; }
-    XF86AudioPrev        allow-when-locked=true { spawn-sh ", playerctl previous"; }
-    XF86AudioNext        allow-when-locked=true { spawn-sh ", playerctl next"; }
+    XF86AudioPlay        allow-when-locked=true { spawn-sh "qs ipc call media toggle"; }
+    XF86AudioStop        allow-when-locked=true { spawn-sh "qs ipc call media stop"; }
+    XF86AudioPrev        allow-when-locked=true { spawn-sh "qs ipc call media previous"; }
+    XF86AudioNext        allow-when-locked=true { spawn-sh "qs ipc call media next"; }
 
     XF86MonBrightnessUp allow-when-locked=true   { spawn-sh "qs ipc call brightness up"; }
     XF86MonBrightnessDown allow-when-locked=true { spawn-sh "qs ipc call brightness down"; }
@@ -254,8 +250,6 @@ binds {
     // Ctrl+Print  { screenshot-screen; }
     // Alt+Print   { screenshot-window; }
 
-    // Mod+Print   { spawn-sh "~/.config/niri/screen_record.sh"; }
-
     // Applications such as remote-desktop clients and software KVM switches may
     // request that niri stops processing the keyboard shortcuts defined here
     // so they may, for example, forward the key presses as-is to a remote machine.
@@ -265,7 +259,6 @@ binds {
     // The allow-inhibiting=false property can be applied to other binds as well,
     // which ensures niri always processes them, even when an inhibitor is active.
     Ctrl+Alt+End allow-inhibiting=false { toggle-keyboard-shortcuts-inhibit; }
-    // Ctrl+Alt+End allow-inhibiting=false { spawn-sh ", notify-send 'hello'"; }
 
     Ctrl+Alt+Delete { quit; }
 }
