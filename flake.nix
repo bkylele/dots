@@ -1,6 +1,4 @@
 {
-  description = "NixOS configuration with GNU Stow dotfiles";
-
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
 
