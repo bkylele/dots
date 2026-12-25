@@ -1,21 +1,5 @@
 {
   "nodes": {
-    "nix-bubblewrap": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1783849337,
-        "narHash": "sha256-FwLCX6PrFebQt3KqnmGJKMJnGnMvpSXKYq8CUztZSr0=",
-        "owner": "fgaz",
-        "repo": "nix-bubblewrap",
-        "rev": "7869dab4cdc299018cc3be8bba96614784ccbb6a",
-        "type": "github"
-      },
-      "original": {
-        "owner": "fgaz",
-        "repo": "nix-bubblewrap",
-        "type": "github"
-      }
-    },
     "nix-index-database": {
       "inputs": {
         "nixpkgs": [
@@ -86,7 +70,6 @@
     },
     "root": {
       "inputs": {
-        "nix-bubblewrap": "nix-bubblewrap",
         "nix-index-database": "nix-index-database",
         "nixos-hardware": "nixos-hardware",
         "nixpkgs": "nixpkgs_2"

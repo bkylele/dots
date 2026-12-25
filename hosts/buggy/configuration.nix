@@ -175,12 +175,12 @@
     inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.bash
     inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.kitty
     inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.claude
+    inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.codex
     bc
     htop
     btop
     ripgrep
     fd
-    codex
     codex-acp
     gh
 

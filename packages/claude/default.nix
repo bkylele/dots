@@ -124,7 +124,6 @@ symlinkJoin {
             bwrap_args+=(--setenv "$name" "''${!name}")
             ;;
         esac
-        # done < <(compgen -e)
         done < <(env -0)
 
         bwrap_args+=(

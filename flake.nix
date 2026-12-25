@@ -54,6 +54,7 @@
         kitty      = pkgs.callPackage ./packages/kitty       { inherit bash; };
         niri       = pkgs.callPackage ./packages/niri        { };
         claude     = pkgs.callPackage ./packages/claude      { };
+        codex      = pkgs.callPackage ./packages/codex       { };
       };
 
       templates = {
