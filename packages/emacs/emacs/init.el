@@ -1,4 +1,4 @@
-;;; -*- lexical-binding: t -*-
+;;; init.el --- Emacs config entry point -*- lexical-binding: t -*-
 
 ;;; startup and error suppression
 (setq gc-cons-threshold (* 10 1000 1000))

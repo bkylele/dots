@@ -9,8 +9,10 @@
   (setq evil-want-keybinding nil)
   (setq evil-want-C-u-scroll t)
   (setq evil-undo-system 'undo-tree)
+  (setq-default evil-symbol-word-search t)
   :config
-  (evil-mode))
+  (evil-mode)
+  (defalias 'forward-evil-word 'forward-evil-symbol))
 
 (use-package evil-collection
   :init
