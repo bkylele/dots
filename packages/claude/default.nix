@@ -24,6 +24,7 @@
   fd,
   curl,
   jq,
+  nix,
 }:
 let
   tools = [
@@ -87,6 +88,7 @@ symlinkJoin {
         --ro-bind-try /etc/passwd /etc/passwd
         --ro-bind-try /etc/hosts /etc/hosts
         --ro-bind-try /etc/resolv.conf /etc/resolv.conf
+        --ro-bind-try /nix /nix
         --bind "$root" "$root"
         --chdir "$cwd"
         )
@@ -130,6 +132,9 @@ symlinkJoin {
         --setenv HOME "$HOME"
         --setenv PATH ${toolsEnv}/bin
         --setenv SHELL ${bashInteractive}/bin/bash
+        --setenv NIX_REMOTE daemon
+        --setenv NIX_CONFIG "experimental-features = nix-command flakes"
+        --setenv PATH ${nix}/bin:${toolsEnv}/bin
         --setenv USER "$(id -un)"
         --setenv CLAUDE_CONFIG_DIR "$config_dir"
         --setenv DISABLE_AUTOUPDATER 1
