@@ -22,6 +22,7 @@ let
       magit
       dashboard
       doom-modeline
+      direnv
 
       # language specific
       nix-mode

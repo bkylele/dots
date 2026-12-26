@@ -1,5 +1,26 @@
 ;;; config-packages.el --- Packages -*- lexical-binding: t -*-
 
+(use-package emacs
+  :config
+  ;; Code folding config
+  (setopt hs-show-indicators t)         ; Show collapse indicators in margin
+  (setopt hs-display-lines-hidden t)    ; Show number of collapsed lines
+
+  ;; Treesitter config
+  ;; Enable tree-sitter in all available modes
+  (setopt treesit-enabled-modes t)
+
+  ;; Amount to highlight: integer between 1-4; 4 is max highlighting
+  (setopt treesit-font-lock-level 3)
+
+  ;; What to do if language grammar not installed: default is `ask';
+  ;; other options are `always', and `ask-dir'.
+  (setopt treesit-auto-install-grammar 'ask)
+
+  :hook
+  ;; Auto parenthesis matching
+  ((prog-mode . electric-pair-mode)))
+
 ;;;
 ;;; Evil mode and editor
 ;;;
@@ -39,6 +60,37 @@
 ;;;
 ;;; Projects and IDE features
 ;;;
+
+(use-package direnv
+  :config
+  (direnv-mode))
+
+(use-package eglot
+  ;; Configure hooks to automatically turn-on eglot for selected modes
+  ; :hook
+  ; (((python-mode ruby-mode elixir-mode) . eglot-ensure))
+
+  :custom
+  (eglot-send-changes-idle-time 0.1)
+  (eglot-extend-to-xref t)              ; activate Eglot in referenced non-project files
+
+  :config
+  ;; Avoid changing line heights if your font is wonky. See
+  ;; https://github.com/joaotavora/eglot/discussions/1492
+  (setopt eglot-code-action-indicator "h")
+
+  (fset #'jsonrpc--log-event #'ignore)  ; massive perf boost---don't log every event
+  ;; Sometimes you need to tell Eglot where to find the language server
+  (add-to-list 'eglot-server-programs
+  ;              '(haskell-mode . ("haskell-language-server-wrapper" "--lsp")))
+               '(c++-mode . ("clangd")))
+
+  ;; You can set various options for each language server. For
+  ;; example, you can raise the number of completions surfaced by a
+  ;; given langauge server to Emacs:
+  (setopt eglot-workspace-configuration
+	  '((haskell (maxCompletions . 100))
+	    (elixir  (maxCompletions . 100)))))
 
 (use-package magit)
 (use-package consult)

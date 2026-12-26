@@ -44,11 +44,16 @@
 ;; No littering!
 (setopt backup-directory-alist `(("." . "~/.local/state/emacs/backups")))
 (setopt auto-save-list-file-prefix "~/.local/state/emacs/auto-save-list/.saves-")
+;; #file# auto-saves and .#file lock files (the trailing t uniquifies by full path)
+(make-directory "~/.local/state/emacs/auto-saves/" t)
+(make-directory "~/.local/state/emacs/locks/" t)
+(setopt auto-save-file-name-transforms `((".*" "~/.local/state/emacs/auto-saves/" t)))
+(setopt lock-file-name-transforms `((".*" "~/.local/state/emacs/locks/" t)))
 (setopt recentf-save-file "~/.local/state/emacs/recentf.eld")
 (setopt bookmark-default-file "~/.local/state/emacs/bookmarks")
 (setopt bookmark-save-flag 1)           ; save on every change, not only on exit
 (make-directory "~/.local/state/emacs/" t)
-(setopt tramp-backup-directory-alist `(("~/.local/state/emacs/")))
+(setopt tramp-backup-directory-alist `(("." . "~/.local/state/emacs/backups/")))
 ;; transient
 (setq undo-tree-history-directory-alist `(("." . "~/.local/state/emacs/undo-tree/")))
 
