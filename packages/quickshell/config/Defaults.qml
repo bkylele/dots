@@ -17,4 +17,5 @@ Singleton {
     property IdleConfig idle: IdleConfig {}
     property PolkitConfig polkit: PolkitConfig {}
     property BatteryConfig battery: BatteryConfig {}
+    property OskConfig osk: OskConfig {}
 }

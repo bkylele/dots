@@ -82,6 +82,12 @@ StyledWindow {
         Region {
             item: right.morphItem
         }
+        Region {
+            item: oskSwipeLeft
+        }
+        Region {
+            item: oskSwipeRight
+        }
     }
 
     Item {
@@ -152,6 +158,43 @@ StyledWindow {
     Slot {
         id: right
         edge: "right"
+    }
+
+    // A swipe up from the bottom edge opens the on-screen keyboard. Touch
+    // only. The middle of the edge, where the bottom slot's strip and pill
+    // sit, is left out so the swipe that opens their panel never also opens
+    // the keyboard: there is one zone on each side of it. The touch stays with
+    // this surface after it leaves the thin zone, so the whole swipe is tracked.
+    readonly property bool oskSwipeArmed: Config.osk.enabled && Config.osk.swipeToOpen && !Osk.visible && !win.open && !Lock.locked
+    readonly property real oskGapStart: Math.min(bottom.strip.x, bottom.pillX) - Config.osk.swipeGapMargin
+    readonly property real oskGapEnd: Math.max(bottom.strip.x + bottom.strip.width, bottom.pillX + bottom.pillW) + Config.osk.swipeGapMargin
+
+    OskSwipeZone {
+        id: oskSwipeLeft
+
+        x: 0
+        width: Math.max(0, win.oskGapStart)
+    }
+    OskSwipeZone {
+        id: oskSwipeRight
+
+        x: Math.min(win.width, win.oskGapEnd)
+        width: Math.max(0, win.width - x)
+    }
+
+    component OskSwipeZone: Item {
+        y: win.height - height
+        height: win.oskSwipeArmed ? Config.osk.swipeThickness : 0
+
+        DragHandler {
+            target: null
+            acceptedDevices: PointerDevice.TouchScreen
+            xAxis.enabled: false
+            onActiveTranslationChanged: {
+                if (active && activeTranslation.y < -Config.osk.swipeDistance)
+                    Osk.show(win.modelData.name);
+            }
+        }
     }
 
     component Slot: EdgeSlot {

@@ -86,6 +86,7 @@ services/               singletons wrapping the system; each owns its IpcHandler
 modules/<name>/         one feature each
   edges/                the per-screen overlay: EdgeSlot (strip + pill + morph), pills/*.qml
   <panel>/<Panel>Panel.qml   a panel (root type Panel)
+  osk/                  on-screen keyboard: OskWindow.qml (window), OskKey.qml, layouts.js (pages, accents)
 assets/                 icons.json (Nerd Font md-* glyph names), pam/
 ```
 
@@ -250,6 +251,7 @@ renders nothing.
   - `Idle`: `inhibited`, `toggleInhibit()`; owned by idle.
   - `Lock`: `locked`, `lock()`; owned by lock.
   - `Session`: `lock/suspend/logout/reboot/poweroff`; owned by session.
+  - `Osk`: `visible`, `show(screen)`, `hide()`, `toggle()`; owned by osk. The edge overlay calls `show` on a touch swipe up from the bottom edge (`oskSwipe` in `modules/edges/Overlay.qml`).
 - Dashboard services, one per domain: `Wifi` (networks, connect flow, the
   scanner), `Tailscale`, `Power` (power profiles), `BluetoothControl`,
   `SystemStats`, `Weather`. `Dashboard` holds only the open detail page.
@@ -310,6 +312,14 @@ renders nothing.
   recreating surfaces.
 - `LazyLoader`/`Loader` content that has an exit animation stays loaded until
   the animation ends.
+
+**On-screen keyboard**
+- The OSK surface keeps `WlrKeyboardFocus.None`, so the focused window still receives the keys wtype types. Never give it focus.
+- Keys are injected with `wtype -k <keysym>` through one queued `Process` in `services/Osk.qml`, so fast taps keep their order. Characters go as keysyms (`U<hex>` for non-alphanumerics), so the result doesn't depend on the xkb layout.
+- Keys use a `TapHandler` each, not `MouseArea`/`StateLayer`, so several fingers can type at once.
+- It must never open on its own (no tablet-mode or text-field detection): only the swipe or IPC.
+- The swipe zone is two pieces, either side of the bottom slot's strip and pill (plus `swipeGapMargin`), so the bottom pill's own swipe never opens the keyboard.
+- Holding the space bar turns it into a trackpad: its TapHandler uses `ReleaseWithinBounds` so it keeps the finger off the key, and `Osk.moveCursor` sends plain arrows without using up the Ctrl/Alt/Super latches.
 
 ## Testing
 

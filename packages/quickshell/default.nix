@@ -1,7 +1,9 @@
 {
+  lib,
   symlinkJoin,
   quickshell,
   makeWrapper,
+  wtype,
 }:
 symlinkJoin {
   name = "my-quickshell";
@@ -10,8 +12,10 @@ symlinkJoin {
   meta.mainProgram = "quickshell";
   postBuild = ''
     wrapProgram $out/bin/quickshell \
-      --add-flags "--path ${./.}"
+      --add-flags "--path ${./.}" \
+      --suffix PATH : ${lib.makeBinPath [ wtype ]}
     wrapProgram $out/bin/qs \
-      --add-flags "--path ${./.}"
+      --add-flags "--path ${./.}" \
+      --suffix PATH : ${lib.makeBinPath [ wtype ]}
   '';
 }

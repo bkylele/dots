@@ -8,6 +8,7 @@ import qs.modules.edges
 import qs.modules.dashboard as DashboardModule
 import qs.modules.notifications as NotificationsModule
 import qs.modules.launcher as LauncherModule
+import qs.modules.osk as OskModule
 
 // Entry point. Modules are loaded by path, each gated by its config section's
 // `enabled`, so a module that fails to load only takes itself down.
@@ -62,5 +63,10 @@ ShellRoot {
     Module {
         path: "modules/battery/BatteryWarnings.qml"
         active: Config.battery.enabled
+    }
+    // On-screen keyboard; opened by a bottom-edge swipe or `osk` IPC only.
+    Module {
+        path: "modules/osk/OskWindow.qml"
+        active: Config.osk.enabled
     }
 }

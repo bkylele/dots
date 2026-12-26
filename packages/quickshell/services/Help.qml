@@ -69,6 +69,12 @@ wallpaper
   next                  Select the next wallpaper
   previous              Select the previous wallpaper
 
+osk
+  open                  Show the on-screen keyboard
+  close                 Hide the on-screen keyboard
+  toggle                Toggle the on-screen keyboard
+  status                Print whether it is open and where
+
 debug
   list                  Print registered window keys
   snapshot <key> <path> Save a window snapshot as a PNG

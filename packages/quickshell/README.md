@@ -22,6 +22,7 @@ qs ipc call help manual
 | `lock` | `lock`, `status` |
 | `session` | `lock`, `suspend`, `logout`, `reboot`, `poweroff` |
 | `wallpaper` | `open`, `toggle`, `next`, `previous` |
+| `osk` | `open`, `close`, `toggle`, `status` |
 | `debug` | `list`, `snapshot <window> <png-path>`, `compile <qml-paths>` |
 | `help` | `manual` (prints the IPC manual) |
 
@@ -36,5 +37,15 @@ Wallpaper images live in `wallpapers/`. Open the cyclic picker with
 `qs ipc call wallpaper open`; the left and right arrows or keyboard arrows
 switch images, Tab cycles Crop, Fit, and Stretch modes, and Escape closes the
 picker.
+
+The on-screen keyboard opens by swiping up from the bottom edge of a
+touchscreen, or with `qs ipc call osk toggle`. It never opens on its own. The
+key in its bottom-right corner hides it. Keys are typed with `wtype`, which
+`default.nix` puts on the wrapper's PATH. Long-press a key with a dot for
+accents, and double-tap Shift for caps lock. Ctrl, Super and Alt sit on the
+bottom row and latch for the next key. Hold the space bar and drag to move the
+cursor. Swiping up from the middle of the bottom edge, where the bottom pill
+sits, opens that pill's panel instead of the keyboard. Options live in
+`config/OskConfig.qml`, set through an `osk { ... }` block in `Config.qml`.
 
 See [GEMINI.md](GEMINI.md) for configuration and development notes.
