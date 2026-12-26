@@ -143,6 +143,10 @@
     firefox.enable = true;
     steam.enable = true;
     kdeconnect.enable = true;
+    # The shell's light/dark toggle writes org.gnome.desktop.interface
+    # color-scheme and gtk-theme through dconf; xdg-desktop-portal passes the
+    # color scheme on to apps.
+    dconf.enable = true;
   };
 
   systemd.user.services = {
@@ -192,6 +196,7 @@
     # stremio-linux-shell # fix
     # losange # stremio, need to wrap
     xwayland-satellite
+    adw-gtk3 # GTK 3 theme matching libadwaita, light and dark (quickshell theme sync)
     vial
     vesktop
     slack

@@ -35,6 +35,16 @@ Singleton {
         const entry = notice.createObject(root, fields);
         if (!entry)
             return;
+        // A newer popup from the same app replaces the visible ones and
+        // carries their count ("+N"), so a burst never fills the screen.
+        if (entry.popup && entry.appName) {
+            for (const old of entries) {
+                if (old.popup && !old.dismissing && !old.interacting && old.appName === entry.appName) {
+                    entry.stacked += old.stacked + 1;
+                    dismissPopup(old);
+                }
+            }
+        }
         entries = [entry, ...entries];
         const archived = history.slice(Math.max(0, Config.notifications.historySize));
         for (const old of archived) {
@@ -99,6 +109,72 @@ Singleton {
         entry.deferCleanup();
     }
 
+    // Hide every on-screen popup (with its exit animation); history is kept.
+    function dismissAll(): void {
+        for (const entry of Array.from(popups))
+            dismissPopup(entry);
+    }
+
+    // Clear one app's notifications from history, animated.
+    function removeGroup(appName: string): void {
+        for (const entry of Array.from(history)) {
+            if (entry.appName === appName)
+                removeAnimated(entry);
+        }
+    }
+
+    // Body markup is untrusted. Only <b>, <i>, <u> and <br> survive (as bare
+    // tags, balanced); every other tag is dropped, text is entity-escaped, and
+    // the first <img> pointing at a local file becomes `image` (never fetched
+    // from the network).
+    function parseBody(body: string): var {
+        const out = {
+            text: "",
+            image: ""
+        };
+        const open = {
+            b: 0,
+            i: 0,
+            u: 0
+        };
+        const text = String(body);
+        const re = /<\s*(\/?)\s*([a-zA-Z0-9]+)([^>]*)>/g;
+        const esc = s => s.replace(/&(?!(amp|lt|gt|quot|apos|nbsp|#[0-9]+);)/g, "&amp;").replace(/</g, "&lt;");
+        let last = 0;
+        let m;
+        while ((m = re.exec(text)) !== null) {
+            out.text += esc(text.slice(last, m.index));
+            last = re.lastIndex;
+            const tag = m[2].toLowerCase();
+            if (tag === "br") {
+                out.text += "<br>";
+            } else if (tag in open) {
+                if (m[1] === "/") {
+                    if (open[tag] > 0) {
+                        open[tag]--;
+                        out.text += "</" + tag + ">";
+                    }
+                } else {
+                    open[tag]++;
+                    out.text += "<" + tag + ">";
+                }
+            } else if (tag === "img" && !out.image) {
+                const src = /src\s*=\s*["']([^"']+)["']/i.exec(m[3]);
+                const path = src ? src[1] : "";
+                if (path.startsWith("file:///"))
+                    out.image = path;
+                else if (path.startsWith("/") && !path.startsWith("//"))
+                    out.image = "file://" + path;
+            }
+        }
+        out.text += esc(text.slice(last));
+        for (const tag of ["b", "i", "u"]) {
+            for (; open[tag] > 0; open[tag]--)
+                out.text += "</" + tag + ">";
+        }
+        return out;
+    }
+
     function clear(): void {
         for (const entry of Array.from(entries))
             remove(entry);
@@ -151,6 +227,8 @@ Singleton {
                 keepOnReload: false
                 persistenceSupported: true
                 bodySupported: true
+                bodyMarkupSupported: Config.notifications.bodyMarkup
+                bodyImagesSupported: Config.notifications.bodyMarkup
                 actionsSupported: true
                 imageSupported: true
                 inlineReplySupported: true
@@ -183,6 +261,12 @@ Singleton {
         property bool dismissing: false
         property bool interacting: false
         property bool expired: false
+        // Older popups from the same app folded into this one.
+        property int stacked: 0
+        readonly property var parsedBody: Config.notifications.bodyMarkup ? root.parseBody(body) : ({
+                text: body,
+                image: ""
+            })
         property bool deferRemoval: false
         property bool removeAfterAnimation: false
 
@@ -287,5 +371,8 @@ Singleton {
         function setDnd(enabled: bool): void { root.setDnd(enabled); }
         function clear(): void { root.clear(); }
         function send(summary: string, body: string): void { root.send(summary, body, "normal", ""); }
+        // urgency: "low" | "normal" | "critical"
+        function sendUrgent(summary: string, body: string, urgency: string): void { root.send(summary, body, urgency, ""); }
+        function dismissAll(): void { root.dismissAll(); }
     }
 }

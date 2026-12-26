@@ -6,7 +6,7 @@ QtObject {
     property int size: 650
 
     // Tabs, in order. id "foo-bar" loads modules/dashboard/tabs/FooBar.qml.
-    property list<var> tabs: ["overview", "system"]
+    property list<var> tabs: ["overview", "player", "resources"]
 
     // Quick-action toggles on the overview tab, in order. Left-click toggles,
     // right-click, press and hold, or press Menu for the action's detail panel.

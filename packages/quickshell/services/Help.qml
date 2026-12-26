@@ -28,6 +28,11 @@ audio
   mute                  Mute audio
   unmute                Unmute audio
   toggleMute            Toggle audio mute
+  micMute               Mute the microphone
+  micUnmute             Unmute the microphone
+  toggleMicMute         Toggle microphone mute
+  sinks                 Print output devices (* marks the default)
+  setSink <name>        Make an output device the default
 
 brightness
   up                    Raise screen brightness
@@ -39,6 +44,10 @@ media
   stop                  Stop playback
   next                  Play the next track
   previous              Play the previous track
+  seek <seconds>        Jump to a position in the track
+  shuffle               Toggle shuffle
+  loop                  Cycle repeat: off, playlist, track
+  player                Switch to the next media player
 
 notifications
   dnd                   Print do-not-disturb state
@@ -46,6 +55,9 @@ notifications
   toggleDnd             Toggle do-not-disturb
   send <summary> <body> Show a shell notification
   clear                 Clear notification history
+  sendUrgent <summary> <body> <low|normal|critical>
+                        Show a shell notification with an urgency
+  dismissAll            Dismiss every notification popup on screen
 
 idle
   inhibited             Print idle-inhibit state
@@ -74,6 +86,19 @@ osk
   close                 Hide the on-screen keyboard
   toggle                Toggle the on-screen keyboard
   status                Print whether it is open and where
+
+theme
+  get                   Print the active colour scheme
+  dark                  Switch to the dark scheme
+  light                 Switch to the light scheme
+  toggle                Switch between light and dark
+  reset                 Forget the toggle (follow the sun or appearance.scheme)
+  sun                   Print today's sunrise and sunset
+
+dashboard
+  tab <id>              Open the dashboard on a tab (overview, player, resources)
+  detail <id>           Open a detail page (wifi, bluetooth, vpn, mixer)
+  tabs                  Print the dashboard's tab ids
 
 debug
   list                  Print registered window keys

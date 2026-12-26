@@ -31,7 +31,9 @@ StyledWindow {
     property bool showing: false
 
     function show(device: string): void {
-        if (!Lock.locked) {
+        // Not over an open panel: the dashboard shows the same levels itself, and
+        // an OSD on top of a panel would only cover it.
+        if (!Lock.locked && !Panels.anyOpen) {
             kind = device;
             showing = true;
             hideTimer.restart();
@@ -102,7 +104,7 @@ StyledWindow {
 
         HoverHandler { id: hover }
 
-        RowLayout {
+        VolumeRow {
             id: level
 
             readonly property bool audio: root.kind === "audio"
@@ -110,33 +112,18 @@ StyledWindow {
             anchors.fill: parent
             anchors.margins: Theme.spacing.md
             visible: root.kind !== "media"
-            spacing: Theme.spacing.sm
-
-            IconButton {
-                icon: level.audio ? (Audio.muted ? "volume_mute" : "volume_high") : "brightness_6"
-                active: level.audio && Audio.muted
-                disabled: !level.audio || !Audio.available
-                Accessible.name: level.audio ? qsTr("Mute") : qsTr("Brightness")
-                onClicked: Audio.toggleMute()
-            }
-
-            Slider {
-                Layout.fillWidth: true
-                value: level.audio ? Audio.volume : Brightness.percent / 100
-                disabled: level.audio ? !Audio.available : !Brightness.available
-                onMoved: value => {
-                    if (level.audio)
-                        Audio.setVolume(value);
-                    else
-                        Brightness.setPercent(value * 100);
-                }
-            }
-
-            StyledText {
-                Layout.preferredWidth: Theme.size.icon * 2
-                horizontalAlignment: Text.AlignRight
-                text: Math.round((level.audio ? Audio.volume : Brightness.percent / 100) * 100) + "%"
-                color: Theme.color.textMuted
+            icon: audio ? (Audio.muted ? "volume_mute" : "volume_high") : "brightness_6"
+            value: audio ? Audio.volume : Brightness.percent / 100
+            muted: audio && Audio.muted
+            disabled: audio ? !Audio.available : !Brightness.available
+            canMute: audio
+            muteName: qsTr("Mute")
+            onToggled: Audio.toggleMute()
+            onMoved: v => {
+                if (audio)
+                    Audio.setVolume(v);
+                else
+                    Brightness.setPercent(v * 100);
             }
         }
 

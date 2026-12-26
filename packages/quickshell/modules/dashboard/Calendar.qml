@@ -109,16 +109,23 @@ Item {
                             width: grid.width / 7
                             height: grid.height / grid.weeks
 
+                            // Today: a pill sized to the number with room
+                            // around it, not to the (short) row, so two-digit
+                            // dates don't touch its edge.
                             StyledRect {
+                                readonly property real h: Math.max(number.implicitHeight + Theme.spacing.xs, Math.min(parent.height, number.implicitHeight + Theme.spacing.sm))
+
                                 anchors.centerIn: parent
-                                width: Math.min(parent.height, parent.width)
-                                height: width
-                                radius: width / 2
+                                height: h
+                                width: Math.min(parent.width - 2, Math.max(h, number.implicitWidth + Theme.spacing.md))
+                                radius: height / 2
                                 color: Theme.color.primary
                                 visible: parent.today
                             }
 
                             StyledText {
+                                id: number
+
                                 anchors.centerIn: parent
                                 text: parent.day.getDate()
                                 font.pixelSize: Math.min(Theme.font.sm + 1, Math.max(8, parent.height))

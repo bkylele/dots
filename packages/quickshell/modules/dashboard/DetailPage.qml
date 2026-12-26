@@ -18,6 +18,9 @@ Item {
     // Shown under the list when non-empty; pages clear it while there is
     // nothing to explain (rows present).
     property string emptyText: ""
+    // Free-form body (replaces the list): a Component filling the page under
+    // the status line. Leave null for the list.
+    property Component content: null
     default property alias actions: header.data
 
     ColumnLayout {
@@ -54,8 +57,18 @@ Item {
         StyledListView {
             id: list
 
+            visible: root.content === null
+
             Layout.fillWidth: true
             Layout.fillHeight: true
+        }
+
+        Loader {
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            active: root.content !== null
+            visible: active
+            sourceComponent: root.content
         }
 
         StyledText {

@@ -6,6 +6,7 @@ import qs.components
 import qs.modules.edges
 // Register shared types for the dynamically loaded panels.
 import qs.modules.dashboard as DashboardModule
+import qs.modules.dashboard.resources as DashboardResourcesModule
 import qs.modules.notifications as NotificationsModule
 import qs.modules.launcher as LauncherModule
 import qs.modules.osk as OskModule
@@ -18,7 +19,7 @@ ShellRoot {
     // Singletons are created on first use. Core ones that own IPC handlers or
     // must run from startup are touched here; each module's entry file touches
     // its own.
-    readonly property list<QtObject> eagerServices: [Panels, ThemeMode, Niri, Battery, Exec, Debug, Session, Audio, Brightness, Media, Wallpaper, Help]
+    readonly property list<QtObject> eagerServices: [Panels, ThemeMode, Sun, Dashboard, Niri, Battery, Exec, Debug, Session, Audio, Brightness, Media, Wallpaper, Help]
     settings.watchFiles: !Lock.locked
 
     // Loads a module's entry file while `active`.

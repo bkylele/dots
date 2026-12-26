@@ -35,6 +35,7 @@ Item {
     property bool contentReady: false
     property bool retainingHover: false
     property bool openingInputAccepted: false
+    property int revealDuration: Config.edges.touchTimeout
 
     readonly property bool hovered: stripHover.hovered || pillHover.hovered
     readonly property bool preview: previewRequested && hasPill && !screenBusy && !Lock.locked
@@ -148,8 +149,17 @@ Item {
         sync();
     }
 
-    function revealTemporarily(): void {
+    // Shows the pill for a while without hover: a tap on the strip, `panels
+    // peek`, or a widget asking to be seen (PillWidget.revealRequested). A
+    // cycling pill switches to the widget that asked.
+    function revealTemporarily(duration: int, widget: Item): void {
         if (hasPill && !screenBusy && !Lock.locked) {
+            if (cfg.cyclePill && widget) {
+                const index = widgets.findIndex(loader => loader.item === widget);
+                if (index >= 0)
+                    pillIndex = index;
+            }
+            revealDuration = duration > 0 ? duration : Config.edges.touchTimeout;
             previewRequested = true;
             touchTimer.restart();
         }
@@ -206,7 +216,7 @@ Item {
 
         function onPeekRequested(edge: string, screenName: string): void {
             if (edge === root.edge && screenName === root.screen.name)
-                root.revealTemporarily();
+                root.revealTemporarily(0, null);
         }
     }
 
@@ -235,7 +245,7 @@ Item {
     Timer {
         id: touchTimer
 
-        interval: Config.edges.touchTimeout
+        interval: root.revealDuration
         onTriggered: {
             if (!root.hovered && !root.retainingHover)
                 root.previewRequested = false;
@@ -270,7 +280,7 @@ Item {
         MouseArea {
             anchors.fill: parent
             enabled: !root.screenBusy
-            onClicked: root.revealTemporarily()
+            onClicked: root.revealTemporarily(0, null)
         }
     }
 
@@ -439,10 +449,21 @@ Item {
     }
 
     component PillLoader: EntryLoader {
+        id: pillLoader
+
         required property var modelData
 
         entry: modelData
         folder: "modules/edges/pills"
         context: ({ screen: root.screen, edge: root.edge })
+
+        Connections {
+            target: pillLoader.item
+            ignoreUnknownSignals: true
+
+            function onRevealRequested(duration: int): void {
+                root.revealTemporarily(duration, pillLoader.item);
+            }
+        }
     }
 }

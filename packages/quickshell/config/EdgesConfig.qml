@@ -11,7 +11,9 @@ QtObject {
         pill: ["power"]
         panels: ["session", "wallpaper"]
     }
-    property EdgeConfig left: EdgeConfig {}
+    property EdgeConfig left: EdgeConfig {
+        pill: ["workspaces"]
+    }
     property EdgeConfig right: EdgeConfig {
         pill: ["notifications"]
         panels: ["notifications"]

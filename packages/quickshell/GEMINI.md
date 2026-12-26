@@ -85,6 +85,8 @@ components/             styled primitives, Ref, and the extension contracts (Pan
 services/               singletons wrapping the system; each owns its IpcHandler
 modules/<name>/         one feature each
   edges/                the per-screen overlay: EdgeSlot (strip + pill + morph), pills/*.qml
+  dashboard/            DashboardPanel, DashboardTab (root of tabs/*.qml; hosts DetailOverlay), DetailPage (root of details/*.qml),
+                        tabs/ (overview, player, resources), details/ (wifi, bluetooth, vpn, mixer), quickactions/, resources/
   <panel>/<Panel>Panel.qml   a panel (root type Panel)
   osk/                  on-screen keyboard: OskWindow.qml (window), OskKey.qml, layouts.js (pages, accents)
 assets/                 icons.json (Nerd Font md-* glyph names), pam/
@@ -225,6 +227,10 @@ renders nothing.
 | `StyledRect` | A rectangle that animates colour changes. |
 | `Card` | A grouped block inside a panel: card tone, `radius.lg`, hairline border; `raised` steps it up to `cardHigh`. |
 | `Elevation` | A soft drop shadow (`RectangularShadow`) that follows a sibling `target`: `Elevation { target: box; level: Theme.elevation.popup }`, declared before `box`. |
+| `MeterBar`, `Sparkline` | Read-only levels: a bar that glides to `value` (0..1), and a scrolling history graph (`values` oldest first, `capacity` slots, `interval` between samples). |
+| `VolumeRow` | Mute button, label, `Slider` and fixed-width percentage: the mixer's rows and the OSD. |
+| `RoundedImage`, `AlbumArt` | An image clipped to rounded corners that fades in and crossfades on `source` changes (notification images, album art); `AlbumArt` adds the placeholder and a hairline. |
+| `SectionHeader` | The small muted label over a group of controls. |
 | `StateLayer` | The hover/press overlay and `clicked` for a rectangle. Mouse only: build buttons on `ButtonBase` instead. Bare `StateLayer` is right only for items the panel drives from the keyboard itself (launcher result rows via the search field, wallpaper tiles via the arrow keys). |
 | `ButtonBase` | Base of every button: `StateLayer`, focus ring, Return/Enter/Space, `Accessible.Button`, optional secondary action (right-click, hold, Menu key). |
 | `IconButton`, `TextButton` | Round icon button (`active` fills it) and text button, both on `ButtonBase`. |
@@ -234,7 +240,7 @@ renders nothing.
 | `StyledWindow` | `PanelWindow` with namespace `quickshell-<name>` (niri layer-rules can match it), transparent. |
 | `EntryLoader`, `Registry` | Resolve config ids to files. |
 | `StateFile` | Persistent shell-owned state. |
-| `Panel`, `PillWidget` | Root types of panels and pill widgets. |
+| `Panel`, `PillWidget` | Root types of panels and pill widgets. A pill widget emits `revealRequested(ms)` to pop its pill out without hover (the workspaces pill on a switch). |
 | `Debug` | `debug` IPC: `list`, `snapshot`, and `compile` (see Testing). |
 
 ## Services (services/)
@@ -278,8 +284,28 @@ renders nothing.
   - `Osk`: `visible`, `show(screen)`, `hide()`, `toggle()`; owned by osk. The edge overlay calls `show` on a touch swipe up from the bottom edge (`oskSwipe` in `modules/edges/Overlay.qml`).
 - Dashboard services, one per domain: `Wifi` (networks, connect flow, the
   scanner), `Tailscale`, `Power` (power profiles), `BluetoothControl`,
-  `SystemStats`, `Weather`. `Dashboard` holds only the open detail page.
-  Names that Quickshell already uses (`Bluetooth`, `PowerProfiles`,
+  `SystemStats`, `Weather`, `Media`, `Audio`. `Dashboard` holds navigation
+  only: the shown `tab` and the open `detail` page (and the `dashboard` IPC).
+  - `Media`: the active player is the user's `select()` choice while it
+    exists, else a playing one, else the first. `MprisPlayer.position` only
+    updates when `positionChanged()` is emitted, so Media emits it every
+    500 ms while `refs > 0` and something plays.
+  - `Audio`: the default sink (volume, OSD, `audio` IPC) plus `sinks`,
+    `sources`, `streams` (playback streams), `setDefaultSink/Source`,
+    `setNodeVolume/Muted` and the microphone. Every node is tracked by one
+    `PwObjectTracker`, since untracked nodes have no bound audio properties.
+  - `SystemStats`: `refs` sample CPU, memory, temperature and uptime;
+    `detailRefs` (`Ref { counter: "detailRefs" }`) add histories, per-core
+    load, network, disks (`df`, every 5th tick) and processes (`top`, whose
+    second frame is current load, unlike `ps`'s lifetime average).
+  - `Sun`: today's sunrise/sunset from a local NOAA calculation; the location
+    is configured or looked up from the IP (cached a week). `ThemeMode`
+    applies it once per sun phase, so a manual toggle lasts until the next
+    sunrise or sunset, and writes the mode to dconf when
+    `appearance.syncDesktop` is on.
+- An OSD never shows over an open panel (the dashboard shows the same
+  levels).
+- Names that Quickshell already uses (`Bluetooth`, `PowerProfiles`,
   `Networking`, ...) must not be reused for services: grep `tools/qs-api.md`.
 
 ## IPC
@@ -322,6 +348,12 @@ renders nothing.
 - A dismissed popup stays in `Notifs.entries` until its slide-out finishes
   (`Notice.deferCleanup()`), so the delegate keeps its contents while it
   animates. `NoticeList` holds the shared slide transitions.
+- History groups by `appName`: one flat `ScriptModel` where a string is a
+  group header and a Notice a row. A new popup replaces a visible popup from
+  the same app (`Notice.stacked` counts them, shown as "+N").
+- Never render notification markup directly: `Notifs.parseBody` keeps only
+  b/i/u/br and the first local `<img>`, and only when
+  `notifications.bodyMarkup` is on. Remote images are never fetched.
 
 **Lock screen**
 - `WlSessionLockSurface.color` must be opaque: niri shows red through
@@ -336,6 +368,10 @@ renders nothing.
   recreating surfaces.
 - `LazyLoader`/`Loader` content that has an exit animation stays loaded until
   the animation ends.
+- `qs.*` modules are registered only for directories that a statically
+  loaded file imports. A directory used only by on-demand files (tabs,
+  details) must be imported in `shell.qml` (as `modules/dashboard/resources`
+  is), or `import qs.modules...` fails with "module is not installed".
 
 **On-screen keyboard**
 - The OSK surface keeps `WlrKeyboardFocus.None`, so the focused window still receives the keys wtype types. Never give it focus.

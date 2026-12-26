@@ -12,6 +12,22 @@ QtObject {
     property string lightScheme: "light"
     property string darkScheme: "dark"
 
+    // Switch to the light scheme at sunrise and the dark one at sunset. A
+    // manual toggle holds until the next sunrise or sunset.
+    property bool followSun: true
+    // Where you are, for the sun times. NaN: looked up from your IP address
+    // (ipinfo.io) about once a week.
+    property real latitude: NaN
+    property real longitude: NaN
+
+    // Tell apps too: write the mode to the desktop's color-scheme setting
+    // (dconf org.gnome.desktop.interface, which the xdg portal passes on to
+    // GTK 4, Qt 6, Firefox and Electron) and set the GTK 3 theme. Empty theme
+    // names leave gtk-theme alone.
+    property bool syncDesktop: true
+    property string gtkThemeLight: "adw-gtk3"
+    property string gtkThemeDark: "adw-gtk3-dark"
+
     property string fontFamily: "Noto Sans"
     property string monoFamily: "JetBrainsMono Nerd Font"
     // Icons are Nerd Font Material Design glyphs, referenced by name

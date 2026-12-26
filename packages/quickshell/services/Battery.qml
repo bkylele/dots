@@ -24,6 +24,11 @@ Singleton {
     readonly property bool charging: status === "Charging"
     readonly property bool pluggedIn: status === "Charging" || status === "Full" || status === "Not charging"
 
+    // Battery health: full capacity as a percent of the design capacity, and
+    // the charge cycle count; -1 when the battery doesn't report them.
+    property int healthPercent: -1
+    property int cycleCount: -1
+
     // Minutes until empty (discharging) or full (charging); -1 when unknown.
     property int minutesLeft: -1
 
@@ -92,7 +97,10 @@ Singleton {
         SysValue { id: powerNow; file: "power_now" },
         SysValue { id: chargeNow; file: "charge_now" },
         SysValue { id: chargeFull; file: "charge_full" },
-        SysValue { id: currentNow; file: "current_now" }
+        SysValue { id: currentNow; file: "current_now" },
+        SysValue { id: energyFullDesign; file: "energy_full_design" },
+        SysValue { id: chargeFullDesign; file: "charge_full_design" },
+        SysValue { id: cycles; file: "cycle_count" }
     ]
 
     function recompute(): void {
@@ -101,6 +109,12 @@ Singleton {
         if (chargeKnown)
             percent = Math.max(0, Math.min(100, level));
         status = statusFile.value || "Unknown";
+
+        const fullNow = parseFloat(energyFull.value !== "" ? energyFull.value : chargeFull.value);
+        const design = parseFloat(energyFullDesign.value !== "" ? energyFullDesign.value : chargeFullDesign.value);
+        healthPercent = fullNow > 0 && design > 0 ? Math.min(100, Math.round(100 * fullNow / design)) : -1;
+        const cycleValue = parseInt(cycles.value);
+        cycleCount = Number.isFinite(cycleValue) && cycleValue >= 0 ? cycleValue : -1;
 
         const energy = energyNow.value !== "" && powerNow.value !== "";
         const now = parseFloat(energy ? energyNow.value : chargeNow.value);

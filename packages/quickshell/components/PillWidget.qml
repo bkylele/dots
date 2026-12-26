@@ -16,5 +16,10 @@ Item {
     // widgets are all unavailable has no pill.
     property bool available: true
 
+    // Pops the pill out for `duration` ms (0: edges.touchTimeout) without
+    // hover, e.g. when the widget's state changes (workspace switch). A
+    // cycling pill switches to this widget.
+    signal revealRequested(int duration)
+
     visible: available
 }

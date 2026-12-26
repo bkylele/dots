@@ -23,12 +23,37 @@ Panel {
     function changeTab(step: int): void {
         if (tabs.length < 2 || pages.currentPage?.item?.modal)
             return;
-        currentTab = (currentTab + step + tabs.length) % tabs.length;
-        pages.show(tabs[currentTab], step);
+        goToTab((currentTab + step + tabs.length) % tabs.length);
+    }
+
+    // Slides to tab `index`, in the shorter direction around the ring.
+    function goToTab(index: int): void {
+        if (index < 0 || index >= tabs.length || index === currentTab)
+            return;
+        const forward = (index - currentTab + tabs.length) % tabs.length;
+        currentTab = index;
+        Dashboard.tab = Registry.entryId(tabs[index]);
+        pages.show(tabs[index], forward <= tabs.length - forward ? 1 : -1);
+    }
+
+    // Starts on the first tab, or the one asked for over IPC.
+    Component.onCompleted: {
+        currentTab = Math.max(0, Dashboard.tabIds().indexOf(Dashboard.tab));
+        if (tabs.length)
+            pages.show(tabs[currentTab], 1);
+    }
+
+    Connections {
+        target: Dashboard
+
+        function onTabRequested(): void {
+            root.goToTab(Dashboard.tabIds().indexOf(Dashboard.tab));
+        }
     }
 
     function closing(): void {
         Dashboard.closeDetail();
+        Dashboard.tab = "";
     }
 
     function handleEscape(): bool {
@@ -42,11 +67,10 @@ Panel {
         id: pages
 
         anchors.centerIn: parent
-        anchors.verticalCenterOffset: root.diameter * (root.diameter < 480 ? 0.025 : 0.015)
+        anchors.verticalCenterOffset: root.diameter * (root.diameter < 480 ? 0.025 : 0.03)
         width: root.diameter * 0.74
-        height: root.diameter * (root.diameter < 480 ? 0.74 : 0.66)
+        height: root.diameter * (root.diameter < 480 ? 0.74 : 0.70)
         visible: root.tabs.length > 0
-        initialValue: root.tabs.length ? root.tabs[0] : null
         page: Component {
             EntryLoader {
                 required property var pageValue
