@@ -188,6 +188,7 @@
     wl-clipboard
     xournalpp
     zathura
+    luciole
     # stremio-linux-shell # fix
     # losange # stremio, need to wrap
     xwayland-satellite

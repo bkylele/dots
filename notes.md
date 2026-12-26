@@ -1,7 +1,6 @@
 # rewrite
 
 - readme 
-- terminal emulator
 - self hostable
     - paper/library
     - music
@@ -12,8 +11,3 @@
     - lsp
     - snippets
     - treesitter
-
-- niri
-    - file picker
-
-- git
