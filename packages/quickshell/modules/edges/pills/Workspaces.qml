@@ -10,7 +10,8 @@ import qs.services
 // niri's workspaces on this screen: a hollow dot for each, filled for the
 // active one. niri adds and removes workspaces as windows come and go; dots
 // fade and slide in and out with them. Switching workspace pops the pill out
-// for `revealDuration` ms. Options: revealDuration.
+// for `revealDuration` ms, and scrolling over it switches workspace.
+// Options: revealDuration.
 PillWidget {
     id: root
 
@@ -37,6 +38,44 @@ PillWidget {
     onActiveIdChanged: {
         if (ready && activeId !== null && !Niri.overviewOpen)
             revealRequested(revealDuration);
+        if (targetIndex >= 0 && spaces[targetIndex]?.id === activeId)
+            targetIndex = -1;
+    }
+
+    // Scrolling over the pill moves through this screen's workspaces: one per
+    // wheel notch (touchpads build up a notch's worth first), down for the
+    // next and up for the previous, stopping at the ends. Fast scrolling
+    // counts from the workspace already asked for, not niri's last reply.
+    property real wheelDelta: 0
+    property int targetIndex: -1
+
+    function scrollBy(steps: int): void {
+        const from = targetIndex >= 0 ? targetIndex : spaces.findIndex(w => w.id === activeId);
+        const to = Math.max(0, Math.min(spaces.length - 1, from + steps));
+        if (from < 0 || to === from)
+            return;
+        targetIndex = to;
+        Niri.action("FocusWorkspace", { reference: { Id: spaces[to].id } });
+    }
+
+    WheelHandler {
+        acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
+        onWheel: event => {
+            const delta = event.angleDelta.y !== 0 ? event.angleDelta.y : event.angleDelta.x;
+            root.wheelDelta += delta;
+            const steps = Math.trunc(root.wheelDelta / 120);
+            if (steps !== 0) {
+                root.wheelDelta -= steps * 120;
+                root.scrollBy(-steps);
+            }
+        }
+    }
+
+    // Forget a request niri never carried out (say, the workspace vanished).
+    Timer {
+        running: root.targetIndex >= 0
+        interval: Theme.anim.emphasized
+        onTriggered: root.targetIndex = -1
     }
 
     Accessible.role: Accessible.StaticText

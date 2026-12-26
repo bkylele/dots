@@ -16,6 +16,8 @@ import qs.services
 Item {
     id: root
 
+    // The name shown between the dashboard's tab arrows.
+    property string title: ""
     // The dashboard's diameter, set by DashboardPanel.
     property real diameter: Config.dashboard.size
     readonly property bool compact: diameter < 480

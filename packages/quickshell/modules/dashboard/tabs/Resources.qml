@@ -15,6 +15,7 @@ import "../resources/format.js" as Format
 // and Battery; this view only holds references while it is visible.
 DashboardTab {
     id: root
+    title: qsTr("resources")
 
     readonly property real gap: root.compact ? Theme.spacing.xs : Theme.spacing.sm
     readonly property int processRows: 5

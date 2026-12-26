@@ -14,6 +14,7 @@ import qs.modules.dashboard
 // logic lives in the Media service.
 DashboardTab {
     id: root
+    title: qsTr("media")
 
     readonly property real artSize: compact ? 88 : Math.min(132, height * 0.3)
     readonly property real gap: compact ? Theme.spacing.sm : Theme.spacing.md

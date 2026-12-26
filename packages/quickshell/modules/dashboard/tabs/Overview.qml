@@ -12,6 +12,7 @@ import qs.modules.dashboard
 // calendar below. The detailed resource monitor has its own tab.
 DashboardTab {
     id: root
+    title: qsTr("overview")
 
     Flickable {
         id: viewport

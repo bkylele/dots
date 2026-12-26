@@ -63,6 +63,17 @@ Panel {
         return true;
     }
 
+    // With a detail page open, a click anywhere else in the circle closes it
+    // and returns to the tab. (The tab's own overlay covers only its viewport.)
+    MouseArea {
+        anchors.fill: parent
+        enabled: Dashboard.detail !== ""
+        onPressed: mouse => {
+            mouse.accepted = Math.hypot(mouse.x - width / 2, mouse.y - height / 2) <= root.diameter / 2;
+        }
+        onClicked: Dashboard.closeDetail()
+    }
+
     SlidePages {
         id: pages
 
@@ -95,6 +106,57 @@ Panel {
         icon: "chevron_left"
         Accessible.name: qsTr("Previous dashboard tab")
         onClicked: root.changeTab(-1)
+    }
+
+    // The current tab's name between the arrows. It dims with the arrows
+    // while a detail page is open and fades out and in on a tab change.
+    Item {
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.verticalCenter: parent.top
+        anchors.verticalCenterOffset: root.diameter * 0.135
+        width: root.diameter * 0.30
+        height: tabTitle.implicitHeight
+        visible: root.tabs.length > 1
+        opacity: (pages.currentPage?.item?.modal ?? false) ? 0.4 : 1
+
+        Behavior on opacity {
+            Anim {
+                duration: Theme.anim.normal
+            }
+        }
+
+        StyledText {
+            id: tabTitle
+
+            anchors.fill: parent
+            horizontalAlignment: Text.AlignHCenter
+            elide: Text.ElideRight
+            color: Theme.color.textMuted
+            font.pixelSize: Theme.font.sm
+            font.weight: Font.DemiBold
+            font.letterSpacing: 1
+            text: pages.currentPage?.item?.title ?? ""
+
+            Behavior on text {
+                SequentialAnimation {
+                    Anim {
+                        target: tabTitle
+                        property: "opacity"
+                        to: 0
+                        duration: Theme.anim.fast
+                        curve: Theme.anim.curves.standardAccel
+                    }
+                    PropertyAction {}
+                    Anim {
+                        target: tabTitle
+                        property: "opacity"
+                        to: 1
+                        duration: Theme.anim.normal
+                        curve: Theme.anim.curves.standardDecel
+                    }
+                }
+            }
+        }
     }
 
     IconButton {
