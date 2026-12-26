@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
+import Quickshell.Services.Notifications
 import qs.components
 import qs.services
 import qs.theme
@@ -23,15 +24,23 @@ StyledRect {
     signal replyFinished
 
     implicitHeight: content.implicitHeight + (compact ? Theme.spacing.sm : Theme.spacing.md) * 2
-    color: Theme.color.card
+    readonly property bool critical: notice?.urgency === NotificationUrgency.Critical
+
+    // Popups float on the surface tone; history cards sit in the panel.
+    color: popupCard ? Theme.color.surface : Theme.color.card
     radius: Theme.radius.lg
+    border.width: Theme.border.width
+    border.color: critical ? Theme.alpha(Theme.color.danger, 0.6) : Theme.color.border
 
     Translate {
         id: slideTransform
 
         x: root.slidingOut ? root.width * root.slideDirection : 0
         Behavior on x {
-            Anim {}
+            Anim {
+                duration: Theme.anim.fast
+                curve: Theme.anim.curves.standardAccel
+            }
         }
     }
 
@@ -59,6 +68,25 @@ StyledRect {
         property: "interacting"
         value: hover.hovered || root.replying
         when: root.showActions && root.notice != null
+    }
+
+    // Critical notifications get a danger accent bar on the leading edge.
+    Rectangle {
+        anchors.left: parent.left
+        anchors.leftMargin: Theme.spacing.xs
+        anchors.verticalCenter: parent.verticalCenter
+        width: 3
+        height: parent.height - root.radius * 2
+        radius: width / 2
+        color: Theme.color.danger
+        opacity: root.critical ? 1 : 0
+        visible: opacity > 0
+
+        Behavior on opacity {
+            Anim {
+                duration: Theme.anim.fast
+            }
+        }
     }
 
     ColumnLayout {
@@ -94,7 +122,7 @@ StyledRect {
 
             StyledText {
                 text: root.notice?.time ? Qt.formatTime(new Date(root.notice.time), Qt.locale().timeFormat(Locale.ShortFormat)) : ""
-                color: Theme.color.textMuted
+                color: Theme.color.textDim
                 font.pixelSize: root.compact ? Theme.font.sm : Theme.font.md
             }
         }
@@ -102,7 +130,7 @@ StyledRect {
         StyledText {
             Layout.fillWidth: true
             text: root.notice?.summary ?? ""
-            font.bold: true
+            font.weight: Font.DemiBold
             maximumLineCount: root.compact ? 2 : 3
             wrapMode: Text.Wrap
             elide: Text.ElideRight
@@ -112,6 +140,7 @@ StyledRect {
             Layout.fillWidth: true
             visible: text !== ""
             text: root.notice?.body ?? ""
+            color: Theme.color.textMuted
             font.pixelSize: root.compact ? Theme.font.sm : Theme.font.md
             maximumLineCount: root.compact ? 4 : 5
             wrapMode: Text.Wrap
@@ -130,7 +159,10 @@ StyledRect {
                     required property var modelData
 
                     text: modelData.text || qsTr("Open")
-                    color: Theme.color.surface
+                    color: Theme.color.cardHigh
+                    textColor: Theme.color.text
+                    font.pixelSize: Theme.font.sm
+                    font.weight: Font.DemiBold
                     onClicked: modelData.invoke()
                 }
             }

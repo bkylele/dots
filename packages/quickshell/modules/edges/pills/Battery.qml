@@ -9,6 +9,8 @@ PillWidget {
     id: root
 
     property bool showPercent: true
+    // Charging: success; low: warning; critical: danger.
+    readonly property color tone: Battery.charging ? Theme.color.success : Battery.pluggedIn ? Theme.color.text : Battery.percent <= 15 ? Theme.color.danger : Battery.percent <= 30 ? Theme.color.warning : Theme.color.text
 
     available: Battery.available
     implicitWidth: row.implicitWidth
@@ -30,12 +32,13 @@ PillWidget {
 
         Icon {
             name: Battery.icon
-            color: !Battery.pluggedIn && Battery.percent <= 15 ? Theme.color.danger : Theme.color.text
+            color: root.tone
         }
 
         StyledText {
             visible: root.showPercent
             text: Battery.percent + "%"
+            color: root.tone
             font.pixelSize: root.vertical ? Theme.font.xs : Theme.font.md
         }
     }

@@ -5,7 +5,12 @@ import QtQuick
 QtObject {
     // Colour scheme: the name of a file in theme/schemes/, lowercase
     // ("light" -> theme/schemes/Light.qml). Add a scheme by adding a file.
+    // The light/dark toggle (dashboard quick action, `qs ipc call theme
+    // toggle`) overrides this until `qs ipc call theme reset`.
     property string scheme: "light"
+    // The schemes the light/dark toggle switches between.
+    property string lightScheme: "light"
+    property string darkScheme: "dark"
 
     property string fontFamily: "Noto Sans"
     property string monoFamily: "JetBrainsMono Nerd Font"
@@ -17,6 +22,11 @@ QtObject {
     property real fontScale: 1.0
     property real roundingScale: 1.0
     property real spacingScale: 1.0
+
+    // Hairline borders around panels, pills, cards and popups.
+    property bool borders: true
+    // Soft drop shadows under panels, pills and popups.
+    property bool shadows: true
 
     property bool animations: true
     // 2.0 = everything twice as fast.

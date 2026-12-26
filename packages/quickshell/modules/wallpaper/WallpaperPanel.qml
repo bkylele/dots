@@ -67,10 +67,10 @@ Panel {
 
                 StyledRect {
                     anchors.fill: parent
-                    radius: Theme.radius.md
-                    color: tile.selected ? Theme.color.card : Theme.alpha(Theme.color.card, 0.55)
-                    border.color: tile.selected ? Theme.color.accent : Theme.alpha(Theme.color.accent, 0.35)
-                    border.width: tile.selected ? 2 : 1
+                    radius: Theme.radius.lg
+                    color: Theme.color.card
+                    border.color: Theme.border.color
+                    border.width: Theme.border.width
                     clip: true
 
                     Image {
@@ -124,6 +124,20 @@ Panel {
                             font.pixelSize: Theme.font.xs
                             elide: Text.ElideMiddle
                             horizontalAlignment: Text.AlignHCenter
+                        }
+                    }
+
+                    // Ring above the thumbnail: accent when selected, a hairline otherwise.
+                    Rectangle {
+                        anchors.fill: parent
+                        radius: parent.radius
+                        color: "transparent"
+                        border.width: tile.selected ? Theme.border.focus : Theme.border.width
+                        border.color: tile.selected ? Theme.color.accent : Theme.border.color
+                        z: 2
+
+                        Behavior on border.color {
+                            ColorAnim {}
                         }
                     }
 

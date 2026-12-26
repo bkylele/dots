@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import qs.theme
 
 // Keep both pages alive through a directional slide. One queued request is
 // enough to honor fast navigation without replacing either visible page.
@@ -54,6 +55,8 @@ Item {
 
         target: root
         property: "progress"
+        duration: Theme.anim.slow
+        curve: Theme.anim.curves.emphasized
         from: 0
         to: 1
         onFinished: {

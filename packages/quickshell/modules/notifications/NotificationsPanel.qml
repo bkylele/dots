@@ -24,7 +24,7 @@ Panel {
                 Layout.fillWidth: true
                 text: qsTr("Notifications")
                 font.pixelSize: Theme.font.lg
-                font.bold: true
+                font.weight: Font.DemiBold
             }
 
             IconButton {
@@ -42,15 +42,36 @@ Panel {
             }
         }
 
+        Divider {
+            Layout.fillWidth: true
+        }
+
         Item {
             Layout.fillWidth: true
             Layout.fillHeight: true
 
-            StyledText {
+            ColumnLayout {
                 anchors.centerIn: parent
-                text: qsTr("No notifications")
-                visible: Notifs.history.length === 0
-                color: Theme.color.textMuted
+                spacing: Theme.spacing.sm
+                opacity: Notifs.history.length === 0 ? 1 : 0
+                visible: opacity > 0
+
+                Behavior on opacity {
+                    Anim {}
+                }
+
+                Icon {
+                    Layout.alignment: Qt.AlignHCenter
+                    name: "bell_outline"
+                    size: Theme.size.icon * 2
+                    color: Theme.color.textDim
+                }
+
+                StyledText {
+                    Layout.alignment: Qt.AlignHCenter
+                    text: qsTr("No notifications")
+                    color: Theme.color.textDim
+                }
             }
 
             NoticeList {

@@ -174,24 +174,45 @@ renders nothing.
   - A panel whose config section of the same name has `enabled: false`
     (`notifications.enabled`) is not hosted; `Panels.edgeOf` checks it, so
     don't special-case panel ids.
-- Edge morphs and dashboard slides use standard easing. The panel stays
+- Edge morphs open on the emphasized curve (`Theme.anim.slow`) and close on
+  the standard curve (`Theme.anim.exit`); panel content fades in during the
+  morph and takes input once it ends. Dashboard slides use standard easing. The panel stays
   clipped to the moving bounds, and the shared page slide keeps both pages
   alive until the transition finishes.
 
 ## Theme (theme/Theme.qml)
 
 - **Colours:** `Theme.color.<role>`. Roles are defined in `theme/Scheme.qml`;
-  schemes live in `theme/schemes/<Name>.qml`, selected by `appearance.scheme`.
-  Never write a hex literal in a module. Use `Theme.alpha(c, a)` for
-  translucency.
+  schemes live in `theme/schemes/<Name>.qml`, selected by `appearance.scheme`
+  until the light/dark toggle (`services/ThemeMode.qml`, `theme` IPC, the
+  `dark-mode` quick action) overrides it with `appearance.lightScheme` or
+  `appearance.darkScheme`. Never write a hex literal in a module. Use
+  `Theme.alpha(c, a)` for translucency and `Theme.mix(base, over, a)` for an
+  opaque blend.
+- **Layering:** a panel is `background` (the dashboard uses `surface`);
+  grouped blocks inside it are `Card` (`card`, hairline border); chips and
+  rows inside a card are `cardHigh`. Selected or highlighted items use
+  `primaryContainer`/`primaryContainerText`; binary "on" states use
+  `primary`/`primaryText`. Floating surfaces (popups, OSD, dialogs) are
+  `surface` with a hairline border and an `Elevation`. Status colours are
+  `success`, `warning` and `danger`.
+- **Borders and shadows:** `Theme.border.{width,focus,color,strong}` (1px
+  translucent hairlines, 2px accent focus rings; `appearance.borders`) and
+  `Theme.elevation.{pill,popup,panel}` levels for `Elevation`
+  (`appearance.shadows`). EdgeSlot draws the border and shadow of pills and
+  panels, so panels don't draw their own.
 - **Other tokens:** `Theme.font.{xs,sm,md,lg,xl,display}` and
-  `Theme.font.{family,mono,icon}`; `Theme.radius.{sm,md,lg,xl,full}`;
+  `Theme.font.{family,mono,icon}`; `Theme.radius.{xs,sm,md,lg,xl,full}`;
   `Theme.spacing.{xs,sm,md,lg,xl}`; `Theme.size.{pill,button,row,icon}`.
   Every interactive target is at least 40px so it works by touch.
-- **Motion:** `Theme.anim.{fast,normal,slow}` durations (already 0 when
-  animations are off) and `Theme.anim.{standard,accelerate,emphasized}` easing.
-  Use `Anim`/`ColorAnim`, which carry the defaults, and never a literal
-  duration.
+- **Motion:** `Theme.anim.{fast,normal,slow,exit,emphasized}` durations
+  (already 0 when animations are off) and Material 3 bezier curves in
+  `Theme.anim.curves.{standard,standardDecel,standardAccel,emphasized,
+  emphasizedDecel,emphasizedAccel,expressive,expressiveFast,effects}`.
+  `Anim`/`ColorAnim` carry the defaults and take `curve:`. Enter with
+  `emphasizedDecel`, leave quickly with `standardAccel`, move large surfaces
+  on `emphasized`, and keep overshooting `expressive*` curves for small
+  things (switch knobs, badges). Never write a literal duration.
 - **Icons:** `Icon { name: "wifi" }`. Names are Nerd Font Material Design names
   without the `md-` prefix (`assets/icons.json`), never raw codepoints.
 
@@ -202,6 +223,8 @@ renders nothing.
 | `StyledText` | Theme font and colour. **Plain text by default**, so set `textFormat` explicitly where rich text is wanted. |
 | `Icon` | An icon from `assets/icons.json`, by name. |
 | `StyledRect` | A rectangle that animates colour changes. |
+| `Card` | A grouped block inside a panel: card tone, `radius.lg`, hairline border; `raised` steps it up to `cardHigh`. |
+| `Elevation` | A soft drop shadow (`RectangularShadow`) that follows a sibling `target`: `Elevation { target: box; level: Theme.elevation.popup }`, declared before `box`. |
 | `StateLayer` | The hover/press overlay and `clicked` for a rectangle. Mouse only: build buttons on `ButtonBase` instead. Bare `StateLayer` is right only for items the panel drives from the keyboard itself (launcher result rows via the search field, wallpaper tiles via the arrow keys). |
 | `ButtonBase` | Base of every button: `StateLayer`, focus ring, Return/Enter/Space, `Accessible.Button`, optional secondary action (right-click, hold, Menu key). |
 | `IconButton`, `TextButton` | Round icon button (`active` fills it) and text button, both on `ButtonBase`. |
@@ -249,6 +272,7 @@ renders nothing.
 - Cross-module interfaces are owned by one module each:
   - `Notifs`: `dnd`, `toggleDnd()`, `send()`; owned by notifications.
   - `Idle`: `inhibited`, `toggleInhibit()`; owned by idle.
+  - `ThemeMode`: `dark`, `setDark()`, `toggle()`, `reset()`; writes `Theme.schemeOverride`, the only writer of it.
   - `Lock`: `locked`, `lock()`; owned by lock.
   - `Session`: `lock/suspend/logout/reboot/poweroff`; owned by session.
   - `Osk`: `visible`, `show(screen)`, `hide()`, `toggle()`; owned by osk. The edge overlay calls `show` on a touch swipe up from the bottom edge (`oskSwipe` in `modules/edges/Overlay.qml`).

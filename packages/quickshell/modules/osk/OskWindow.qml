@@ -94,6 +94,15 @@ StyledWindow {
             onTapped: Osk.closePopup()
         }
 
+        // Hairline along the tray's top edge, where it meets the windows above.
+        StyledRect {
+            anchors.top: parent.top
+            anchors.left: parent.left
+            anchors.right: parent.right
+            height: Theme.border.width
+            color: Theme.border.color
+        }
+
         Column {
             id: keys
 
@@ -133,7 +142,13 @@ StyledWindow {
         }
     }
 
-    // Accented variants of a long-pressed key, centred over it.
+    // Accented variants of a long-pressed key, centred over it: a floating
+    // surface with a hairline border and popup elevation.
+    Elevation {
+        target: popup
+        level: Theme.elevation.popup
+    }
+
     StyledRect {
         id: popup
 
@@ -146,9 +161,9 @@ StyledWindow {
         x: Math.max(0, Math.min(root.width - width, at.x + (anchor?.width ?? 0) / 2 - width / 2))
         y: Math.max(0, at.y - height - Theme.spacing.xs)
         radius: Theme.radius.md
-        color: Theme.color.card
-        border.color: Theme.color.outline
-        border.width: 1
+        color: Theme.color.surface
+        border.color: Theme.border.color
+        border.width: Theme.border.width
 
         Row {
             id: altRow

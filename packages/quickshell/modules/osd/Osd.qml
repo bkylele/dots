@@ -17,7 +17,8 @@ StyledWindow {
     name: "osd"
     implicitWidth: Math.min((Niri.focusedScreen?.width ?? 400) - Theme.spacing.xl * 2, kind === "media" ? 420 : 300)
     implicitHeight: content.implicitHeight
-    visible: showing && !Lock.locked && Niri.focusedScreen !== null
+    // Stay mapped while the hide animation plays.
+    visible: (showing || content.opacity > 0) && !Lock.locked && Niri.focusedScreen !== null
     anchors.top: kind === "media"
     anchors.bottom: kind !== "media"
     margins.top: kind === "media" ? Theme.size.pill + Theme.spacing.lg : 0
@@ -79,6 +80,25 @@ StyledWindow {
         implicitHeight: Math.max(level.implicitHeight, transport.implicitHeight) + Theme.spacing.md * 2
         radius: Theme.radius.xl
         color: Theme.color.surface
+        border.width: Theme.border.width
+        border.color: Theme.border.color
+        opacity: root.showing ? 1 : 0
+        scale: root.showing ? 1 : 0.95
+        transformOrigin: root.kind === "media" ? Item.Top : Item.Bottom
+
+        Behavior on opacity {
+            Anim {
+                duration: root.showing ? Theme.anim.normal : Theme.anim.fast
+                curve: root.showing ? Theme.anim.curves.emphasizedDecel : Theme.anim.curves.standardAccel
+            }
+        }
+
+        Behavior on scale {
+            Anim {
+                duration: root.showing ? Theme.anim.normal : Theme.anim.fast
+                curve: root.showing ? Theme.anim.curves.emphasizedDecel : Theme.anim.curves.standardAccel
+            }
+        }
 
         HoverHandler { id: hover }
 
@@ -113,6 +133,8 @@ StyledWindow {
             }
 
             StyledText {
+                Layout.preferredWidth: Theme.size.icon * 2
+                horizontalAlignment: Text.AlignRight
                 text: Math.round((level.audio ? Audio.volume : Brightness.percent / 100) * 100) + "%"
                 color: Theme.color.textMuted
             }

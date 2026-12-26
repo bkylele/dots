@@ -42,6 +42,7 @@ Panel {
 
                 label: modelData.label
                 icon: modelData.icon
+                danger: modelData.confirm === true
                 onClicked: {
                     if (modelData.confirm) {
                         root.pendingAction = modelData;
@@ -69,6 +70,7 @@ Panel {
             label: qsTr("Confirm %1").arg(root.pendingAction?.label ?? "")
             icon: root.pendingAction?.icon || "check"
             active: true
+            danger: true
             onClicked: {
                 const action = root.pendingAction;
                 Panels.close();
@@ -83,9 +85,16 @@ Panel {
 
         required property string label
 
+        // Destructive: tints danger on hover; filled danger when confirming.
+        property bool danger: false
+
         width: implicitWidth
         height: implicitHeight
-        idleColor: Theme.color.card
+        idleColor: danger && hovered ? Theme.mix(Theme.color.card, Theme.color.danger, 0.22) : hovered ? Theme.color.cardHigh : Theme.color.card
+        border.width: Theme.border.width
+        border.color: active ? "transparent" : danger && hovered ? Theme.alpha(Theme.color.danger, 0.5) : Theme.border.color
+        activeColor: Theme.color.danger
+        activeTextColor: Theme.color.dangerText
         centerGlyph: true
         Accessible.name: label
 

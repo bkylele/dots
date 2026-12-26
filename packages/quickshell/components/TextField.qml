@@ -21,8 +21,14 @@ StyledRect {
     implicitHeight: Theme.size.button
     radius: Theme.radius.md
     color: Theme.color.card
-    border.width: input.activeFocus ? 1 : 0
-    border.color: Theme.color.accent
+    border.width: input.activeFocus ? Theme.border.focus : Theme.border.width
+    border.color: input.activeFocus ? Theme.color.accent : Theme.border.color
+
+    Behavior on border.color {
+        ColorAnim {
+            duration: Theme.anim.fast
+        }
+    }
 
     TextInput {
         id: input
@@ -36,6 +42,12 @@ StyledRect {
         font.pixelSize: Theme.font.md
         selectionColor: Theme.alpha(Theme.color.accent, 0.35)
         selectedTextColor: Theme.color.text
+        // A slim accent caret; TextInput blinks it.
+        cursorDelegate: Rectangle {
+            width: 2
+            radius: 1
+            color: Theme.color.accent
+        }
         clip: true
         selectByMouse: true
         echoMode: root.password ? TextInput.Password : TextInput.Normal
@@ -48,7 +60,14 @@ StyledRect {
             text: root.placeholder
             color: Theme.color.textDim
             font: input.font
-            visible: input.text === ""
+            opacity: input.text === "" ? 1 : 0
+            visible: opacity > 0
+
+            Behavior on opacity {
+                Anim {
+                    duration: Theme.anim.fast
+                }
+            }
         }
     }
 }

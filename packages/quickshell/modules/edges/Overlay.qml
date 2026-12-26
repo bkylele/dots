@@ -115,7 +115,8 @@ StyledWindow {
 
         Behavior on opacity {
             Anim {
-                duration: Theme.anim.slow
+                duration: win.open ? Theme.anim.slow : Theme.anim.exit
+                curve: Theme.anim.curves.effects
             }
         }
 

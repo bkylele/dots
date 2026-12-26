@@ -14,7 +14,7 @@ ButtonBase {
     property color iconColor: Theme.color.textMuted
     property int iconSize: Theme.size.icon
     property string title: ""
-    property color titleColor: Theme.color.text
+    property color titleColor: highlighted ? Theme.color.primaryContainerText : Theme.color.text
     property string subtitle: ""
     property string detail: ""
     property bool checked: false
@@ -27,7 +27,8 @@ ButtonBase {
     width: ListView.view ? ListView.view.width : implicitWidth
     implicitHeight: Theme.size.row + extra.implicitHeight + (extra.implicitHeight > 0 ? Theme.spacing.sm : 0)
     radius: Theme.radius.md
-    color: highlighted ? Theme.color.cardHigh : "transparent"
+    color: highlighted ? Theme.color.primaryContainer : "transparent"
+    tint: highlighted ? Theme.color.primaryContainerText : Theme.color.text
     disabled: !interactive
     Accessible.name: title
 
@@ -42,7 +43,7 @@ ButtonBase {
         Icon {
             name: root.icon
             size: root.iconSize
-            color: root.iconColor
+            color: root.highlighted ? Theme.color.primaryContainerText : root.iconColor
         }
 
         ColumnLayout {
@@ -60,7 +61,7 @@ ButtonBase {
             StyledText {
                 visible: root.subtitle !== ""
                 text: root.subtitle
-                color: Theme.color.textDim
+                color: root.highlighted ? Theme.alpha(Theme.color.primaryContainerText, 0.7) : Theme.color.textDim
                 font.pixelSize: Theme.font.xs
             }
         }
@@ -68,14 +69,14 @@ ButtonBase {
         StyledText {
             visible: root.detail !== ""
             text: root.detail
-            color: Theme.color.textDim
+            color: root.highlighted ? Theme.alpha(Theme.color.primaryContainerText, 0.7) : Theme.color.textDim
             font.pixelSize: Theme.font.xs
         }
 
         Icon {
             visible: root.checked
             name: "check"
-            color: Theme.color.accent
+            color: root.highlighted ? Theme.color.primaryContainerText : Theme.color.accent
         }
     }
 

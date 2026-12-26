@@ -6,7 +6,7 @@ import qs.components
 import qs.services
 import qs.theme
 
-StyledRect {
+Card {
     id: root
 
     property bool compact: false
@@ -14,8 +14,6 @@ StyledRect {
     readonly property string uptime: uptimeSeconds < 0 ? "—" : qsTr("%1h %2m").arg(Math.floor(uptimeSeconds / 3600)).arg(Math.floor(uptimeSeconds / 60) % 60)
 
     implicitHeight: content.implicitHeight + Theme.spacing.xs * 2
-    radius: Theme.radius.lg
-    color: Theme.color.card
 
     // The service samples only while a view like this one is showing.
     Ref {
@@ -98,7 +96,7 @@ StyledRect {
             Layout.fillWidth: true
             Layout.preferredHeight: root.compact ? 4 : 5
             radius: height / 2
-            color: Theme.color.cardHigh
+            color: Theme.color.outline
 
             StyledRect {
                 anchors.left: parent.left

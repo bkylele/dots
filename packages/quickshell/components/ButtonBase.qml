@@ -19,6 +19,8 @@ StyledRect {
     property bool hasSecondaryAction: false
     // Overlay tint; use the colour of the content drawn on the button.
     property color tint: Theme.color.text
+    readonly property bool hovered: stateLayer.containsMouse
+    readonly property bool pressed: stateLayer.pressed
 
     signal clicked
     signal rightClicked
@@ -28,8 +30,6 @@ StyledRect {
             clicked();
     }
 
-    border.color: Theme.color.accent
-    border.width: activeFocus ? 1 : 0
     activeFocusOnTab: !disabled
     Accessible.role: Accessible.Button
     Accessible.onPressAction: activate()
@@ -44,6 +44,8 @@ StyledRect {
     }
 
     StateLayer {
+        id: stateLayer
+
         z: 1
         disabled: root.disabled
         tint: root.tint
@@ -54,6 +56,26 @@ StyledRect {
                 root.rightClicked();
             else
                 mouse.accepted = false;
+        }
+    }
+
+    // Keyboard focus ring, just outside the button so it never covers the
+    // button's own border.
+    Rectangle {
+        anchors.fill: parent
+        anchors.margins: -Theme.border.focus - 1
+        radius: root.radius + Theme.border.focus + 1
+        color: "transparent"
+        border.width: Theme.border.focus
+        border.color: Theme.color.accent
+        opacity: root.activeFocus ? 1 : 0
+        visible: opacity > 0
+        z: 2
+
+        Behavior on opacity {
+            Anim {
+                duration: Theme.anim.fast
+            }
         }
     }
 }

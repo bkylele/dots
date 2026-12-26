@@ -18,7 +18,7 @@ ShellRoot {
     // Singletons are created on first use. Core ones that own IPC handlers or
     // must run from startup are touched here; each module's entry file touches
     // its own.
-    readonly property list<QtObject> eagerServices: [Panels, Niri, Battery, Exec, Debug, Session, Audio, Brightness, Media, Wallpaper, Help]
+    readonly property list<QtObject> eagerServices: [Panels, ThemeMode, Niri, Battery, Exec, Debug, Session, Audio, Brightness, Media, Wallpaper, Help]
     settings.watchFiles: !Lock.locked
 
     // Loads a module's entry file while `active`.

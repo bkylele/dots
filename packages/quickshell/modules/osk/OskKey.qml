@@ -25,6 +25,10 @@ StyledRect {
     readonly property bool active: (type === "shift" && Osk.shiftMode > 0) || (type === "ctrl" && Osk.ctrl) || (type === "alt" && Osk.alt) || (type === "super" && Osk.logo) || trackpad
     readonly property bool pressed: tap.pressed
     property bool held: false
+    // Keys of the accent popup; the one under the finger is the selected accent.
+    readonly property bool inPopup: fixedChar !== ""
+    readonly property bool pressing: pressed || (held && Osk.popupAnchor === root)
+    readonly property real pressScale: 0.94
 
     // Space bar held: finger travel moves the cursor (see trackpadMove()).
     property bool trackpad: false
@@ -53,8 +57,38 @@ StyledRect {
         space: ""
     })
 
+    // Fill and ink by role: latched modifiers are primary, Enter is the
+    // primary container, the accent popup highlights the finger's accent,
+    // letters sit on surface (card in dark schemes, which lifts them off the tray) and every other key steps up to cardHigh.
+    readonly property color fill: {
+        if (active)
+            return Theme.color.primary;
+        if (inPopup)
+            return pressed ? Theme.color.primaryContainer : Theme.color.card;
+        if (type === "enter")
+            return Theme.color.primaryContainer;
+        return type === "char" || type === "space" ? (Theme.color.dark ? Theme.color.card : Theme.color.surface) : Theme.color.cardHigh;
+    }
+    readonly property color ink: {
+        if (active)
+            return Theme.color.primaryText;
+        if (type === "enter" || (inPopup && pressed))
+            return Theme.color.primaryContainerText;
+        return Theme.color.text;
+    }
+
     radius: Theme.radius.sm
-    color: active ? Theme.color.primary : type === "char" || type === "space" ? Theme.color.surface : Theme.color.cardHigh
+    color: fill
+    border.width: Theme.border.width
+    border.color: Theme.border.color
+    scale: pressing ? pressScale : 1
+
+    Behavior on scale {
+        Anim {
+            duration: Theme.anim.fast
+            curve: Theme.anim.curves.standard
+        }
+    }
     Accessible.role: Accessible.Button
     Accessible.name: type === "char" ? character : type === "page" ? spec.label : type
 
@@ -165,7 +199,7 @@ StyledRect {
     StyledRect {
         anchors.fill: parent
         radius: root.radius
-        color: Theme.alpha(root.active ? Theme.color.primaryText : Theme.color.text, root.pressed || (root.held && Osk.popupAnchor === root) ? Theme.pressOpacity : 0)
+        color: Theme.alpha(root.ink, root.pressing ? Theme.pressOpacity : 0)
     }
 
     Icon {
@@ -173,7 +207,7 @@ StyledRect {
         visible: root.trackpad || root.type in root.icons
         name: root.trackpad ? "cursor_move" : root.icons[root.type] ?? ""
         size: Math.round(Math.min(root.height * 0.4, Theme.size.icon * 1.4))
-        color: root.active ? Theme.color.primaryText : Theme.color.text
+        color: root.ink
     }
 
     StyledText {
@@ -181,7 +215,7 @@ StyledRect {
         visible: !root.trackpad && !(root.type in root.icons)
         text: root.type === "char" ? root.character : root.type === "page" ? root.spec.label : root.labels[root.type] ?? ""
         font.pixelSize: root.type === "char" ? Math.round(Math.min(root.height * 0.42, Theme.font.xl)) : Theme.font.md
-        color: root.active ? Theme.color.primaryText : Theme.color.text
+        color: root.ink
     }
 
     // Marks keys that have accents, like GNOME's corner dot.

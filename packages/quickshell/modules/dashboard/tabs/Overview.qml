@@ -78,6 +78,10 @@ Item {
                 Layout.column: 1
                 Layout.rowSpan: root.compact ? 2 : 1
                 Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
+                // Rows needed at the widest layout, then the fewest columns
+                // that still fit them: 6 actions become 3x2, not 5+1.
+                readonly property int rows: Math.max(1, Math.ceil(count / maxColumns))
+                readonly property int columns: Math.max(1, Math.ceil(count / rows))
                 Layout.preferredWidth: count > 0 ? buttons.implicitWidth : Math.min(availableWidth, 180)
                 spacing: root.compact ? Theme.spacing.xs : Theme.spacing.sm
 
@@ -86,23 +90,22 @@ Item {
                     compact: root.compact
                 }
 
-                StyledRect {
+                Card {
                     id: buttons
 
                     Layout.fillWidth: true
                     Layout.preferredHeight: implicitHeight
                     visible: controls.count > 0
-                    implicitWidth: actionGrid.implicitWidth + Theme.spacing.md * 2
+                    implicitWidth: Math.min(controls.count, controls.maxColumns) * (Theme.size.button + actionGrid.spacing)
+                        - actionGrid.spacing + Theme.spacing.md * 2
                     implicitHeight: actionGrid.implicitHeight + (root.compact ? Theme.spacing.xs : Theme.spacing.sm) * 2
-                    radius: Theme.radius.lg
-                    color: Theme.color.card
 
                     Grid {
                         id: actionGrid
 
                         anchors.centerIn: parent
                         spacing: root.compact ? Theme.spacing.xs : Theme.spacing.sm
-                        columns: Math.min(controls.maxColumns, Math.max(1, controls.count))
+                        columns: controls.columns
 
                         Repeater {
                             model: Config.dashboard.quickActions
@@ -137,20 +140,39 @@ Item {
         onClicked: Dashboard.closeDetail()
     }
 
+    Elevation {
+        target: popup
+        level: Theme.elevation.popup
+        opacity: popup.opacity
+        visible: popup.visible
+    }
+
     StyledRect {
+        id: popup
+
         anchors.centerIn: parent
         width: Math.min(parent.width, root.diameter * 0.68)
         height: parent.height
         radius: Theme.radius.xl
         color: Theme.color.surface
-        border.width: 1
-        border.color: Theme.color.outline
+        border.width: Theme.border.width
+        border.color: Theme.border.color
         opacity: root.modal ? 1 : 0
-        scale: root.modal ? 1 : 0.94
+        scale: root.modal ? 1 : 0.92
         visible: opacity > 0
         enabled: root.modal
-        Behavior on opacity { Anim { duration: Theme.anim.fast } }
-        Behavior on scale { Anim { duration: Theme.anim.fast } }
+        Behavior on opacity {
+            Anim {
+                duration: root.modal ? Theme.anim.slow : Theme.anim.fast
+                curve: root.modal ? Theme.anim.curves.emphasizedDecel : Theme.anim.curves.standardAccel
+            }
+        }
+        Behavior on scale {
+            Anim {
+                duration: root.modal ? Theme.anim.slow : Theme.anim.fast
+                curve: root.modal ? Theme.anim.curves.emphasizedDecel : Theme.anim.curves.standardAccel
+            }
+        }
         onOpacityChanged: {
             if (opacity === 0 && !root.modal)
                 root.displayedDetail = "";

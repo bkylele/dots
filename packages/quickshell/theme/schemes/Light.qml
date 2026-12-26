@@ -1,29 +1,36 @@
 import qs.theme
 
-// Monochrome light: white pills, light grey panels, dark grey text.
+// Light: cool paper whites on a slate ladder, with an indigo accent.
 Scheme {
     dark: false
 
-    background: "#F8F8F8"
+    background: "#F3F4F8"
     surface: "#FFFFFF"
-    card: "#F0F0F0"
-    cardHigh: "#E4E4E4"
-    outline: "#E8E8E8"
+    card: "#E9EBF1"
+    cardHigh: "#D6DAE4"
+    outline: "#CED2DD"
 
-    text: "#333333"
-    textMuted: "#666666"
-    textDim: "#999999"
+    border: "#1A1D2433"
+    borderStrong: "#331D2433"
 
-    primary: "#444444"
+    text: "#1C2030"
+    textMuted: "#565D72"
+    textDim: "#8A90A3"
+
+    primary: "#4C5BD4"
     primaryText: "#FFFFFF"
-    inactive: "#BBBBBB"
-    disabled: "#D8D8D8"
+    primaryContainer: "#E0E4FC"
+    primaryContainerText: "#252F7A"
+    inactive: "#C4C8D4"
+    disabled: "#E1E3EA"
 
-    accent: "#4A90E2"
+    accent: "#4C5BD4"
     accentText: "#FFFFFF"
-    warning: "#F5A623"
-    danger: "#E5484D"
+    success: "#2E9460"
+    warning: "#C27612"
+    danger: "#D63B50"
     dangerText: "#FFFFFF"
 
-    scrim: "#000000"
+    scrim: "#0B0E17"
+    shadow: "#1A1F33"
 }

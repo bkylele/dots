@@ -1,29 +1,36 @@
 import qs.theme
 
-// Monochrome dark, matching the old notification cards.
+// Dark: deep blue-slate layers, soft periwinkle accent, warm status colours.
 Scheme {
     dark: true
 
-    background: "#1E1E1E"
-    surface: "#2A2A2A"
-    card: "#252525"
-    cardHigh: "#333333"
-    outline: "#3D3D3D"
+    background: "#15171E"
+    surface: "#1C1F28"
+    card: "#242733"
+    cardHigh: "#2E3240"
+    outline: "#323644"
 
-    text: "#F2F2F2"
-    textMuted: "#AFAFAF"
-    textDim: "#7A7A7A"
+    border: "#14FFFFFF"
+    borderStrong: "#26FFFFFF"
 
-    primary: "#E2E2E2"
-    primaryText: "#1A1A1A"
-    inactive: "#555555"
-    disabled: "#3A3A3A"
+    text: "#E5E7F0"
+    textMuted: "#A4A9BA"
+    textDim: "#6C7185"
 
-    accent: "#8AB4F8"
-    accentText: "#172238"
-    warning: "#F2B45A"
-    danger: "#D96778"
-    dangerText: "#FFFFFF"
+    primary: "#A9B3FF"
+    primaryText: "#151A3D"
+    primaryContainer: "#323A6E"
+    primaryContainerText: "#DDE1FF"
+    inactive: "#454A5A"
+    disabled: "#2A2D38"
+
+    accent: "#A9B3FF"
+    accentText: "#151A3D"
+    success: "#7ED4A2"
+    warning: "#F1B866"
+    danger: "#F27D8C"
+    dangerText: "#2B0D13"
 
     scrim: "#000000"
+    shadow: "#000000"
 }

@@ -23,9 +23,18 @@ MouseArea {
     cursorShape: disabled ? Qt.ArrowCursor : Qt.PointingHandCursor
     acceptedButtons: Qt.LeftButton | Qt.RightButton
 
-    StyledRect {
+    Rectangle {
         anchors.fill: parent
         radius: root.radius
-        color: Theme.alpha(root.tint, root.pressed ? Theme.pressOpacity : root.containsMouse ? Theme.hoverOpacity : 0)
+        color: root.tint
+        opacity: root.pressed ? Theme.pressOpacity : root.containsMouse ? Theme.hoverOpacity : 0
+
+        // Presses land at once; hover fades in and out gently.
+        Behavior on opacity {
+            Anim {
+                duration: root.pressed ? Theme.anim.fast / 2 : Theme.anim.fast
+                curve: Theme.anim.curves.effects
+            }
+        }
     }
 }

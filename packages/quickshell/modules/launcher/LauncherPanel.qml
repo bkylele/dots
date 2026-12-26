@@ -185,19 +185,24 @@ Panel {
             height: Math.max(Theme.size.row, parent.height - searchField.height - Theme.spacing.sm - 1)
             model: root.results
             currentIndex: root.selectedIndex
+            highlightMoveDuration: Theme.anim.normal
+            highlightMoveVelocity: -1
+            highlightResizeDuration: 0
+
+            // One tinted bar that glides between rows.
+            highlight: StyledRect {
+                radius: Theme.radius.md
+                color: Theme.color.primaryContainer
+                opacity: root.results.length > 0 ? 1 : 0
+            }
 
             delegate: Item {
                 id: row
                 required property int index
                 required property var modelData
+                readonly property bool current: row.index === root.selectedIndex
                 width: resultsView.width
                 height: Theme.size.row
-
-                StyledRect {
-                    anchors.fill: parent
-                    radius: Theme.radius.md
-                    color: row.index === root.selectedIndex && root.navigating ? Theme.color.cardHigh : "transparent"
-                }
 
                 Column {
                     anchors.left: parent.left
@@ -210,13 +215,14 @@ Panel {
                     StyledText {
                         width: parent.width
                         text: row.modelData.title ?? ""
+                        color: row.current ? Theme.color.primaryContainerText : Theme.color.text
                         font.pixelSize: Theme.font.md
                         elide: Text.ElideRight
                     }
                     StyledText {
                         width: parent.width
                         text: row.modelData.subtitle ?? ""
-                        color: Theme.color.textMuted
+                        color: row.current ? Theme.alpha(Theme.color.primaryContainerText, 0.72) : Theme.color.textMuted
                         font.pixelSize: Theme.font.xs
                         elide: Text.ElideRight
                     }
@@ -225,6 +231,7 @@ Panel {
                 StateLayer {
                     anchors.fill: parent
                     radius: Theme.radius.md
+                    tint: row.current ? Theme.color.primaryContainerText : Theme.color.text
                     onClicked: {
                         root.selectedIndex = row.index;
                         root.activate(row.modelData);
@@ -235,7 +242,7 @@ Panel {
             StyledText {
                 anchors.centerIn: parent
                 text: root.query.trim() === "" ? "Start typing to search" : "No matching results"
-                color: Theme.color.textMuted
+                color: Theme.color.textDim
                 visible: root.results.length === 0
             }
         }

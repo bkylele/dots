@@ -8,6 +8,7 @@ qs ipc call panels toggle launcher
 qs ipc call brightness set 60
 qs ipc call notifications send "Build complete" "All checks passed"
 qs ipc call wallpaper open
+qs ipc call theme toggle
 qs ipc call help manual
 ```
 
@@ -22,6 +23,7 @@ qs ipc call help manual
 | `lock` | `lock`, `status` |
 | `session` | `lock`, `suspend`, `logout`, `reboot`, `poweroff` |
 | `wallpaper` | `open`, `toggle`, `next`, `previous` |
+| `theme` | `get`, `dark`, `light`, `toggle`, `reset` (follow `appearance.scheme` again) |
 | `osk` | `open`, `close`, `toggle`, `status` |
 | `debug` | `list`, `snapshot <window> <png-path>`, `compile <qml-paths>` |
 | `help` | `manual` (prints the IPC manual) |
@@ -49,3 +51,13 @@ sits, opens that pill's panel instead of the keyboard. Options live in
 `config/OskConfig.qml`, set through an `osk { ... }` block in `Config.qml`.
 
 See [GEMINI.md](GEMINI.md) for configuration and development notes.
+
+## Light and dark mode
+
+Two schemes ship in `theme/schemes/`: `light` and `dark`. `appearance.scheme`
+in `Config.qml` picks the starting one. Flip between them with the moon/sun
+quick action on the dashboard or `qs ipc call theme toggle`; the choice is
+remembered across restarts until `qs ipc call theme reset`. The toggle
+switches between `appearance.lightScheme` and `appearance.darkScheme`, so a
+custom scheme can take either slot. `appearance.borders` and
+`appearance.shadows` turn the hairline borders and drop shadows off.

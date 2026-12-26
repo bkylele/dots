@@ -33,13 +33,14 @@ WlSessionLock {
 
             ColumnLayout {
                 anchors.centerIn: parent
-                width: Math.min(parent.width - Theme.spacing.xl * 2, 320)
+                width: Math.min(parent.width - Theme.spacing.xl * 2, 360)
                 spacing: Theme.spacing.lg
 
                 StyledText {
                     Layout.alignment: Qt.AlignHCenter
                     text: Time.format(Time.timeFormat)
                     font.pixelSize: Theme.font.display
+                    font.weight: Font.DemiBold
                 }
 
                 StyledText {
@@ -48,29 +49,104 @@ WlSessionLock {
                     color: Theme.color.textMuted
                 }
 
-                TextField {
-                    id: password
+                Item {
+                    id: boxHolder
 
                     Layout.fillWidth: true
-                    placeholder: Lock.prompt
-                    password: !Lock.responseVisible
-                    enabled: Lock.secure && !Lock.waiting
-                    sensitive: true
-                    onEnabledChanged: {
-                        if (enabled)
-                            input.forceActiveFocus();
+                    Layout.topMargin: Theme.spacing.lg
+                    implicitHeight: box.implicitHeight
+
+                    // Wrong password: a short horizontal shake.
+                    transform: Translate {
+                        id: shake
                     }
-                    onAccepted: {
-                        const response = text;
-                        text = "";
-                        Lock.submit(response);
+
+                    SequentialAnimation {
+                        id: shakeAnim
+
+                        Anim {
+                            target: shake
+                            property: "x"
+                            to: -Theme.spacing.md
+                            duration: Theme.anim.fast / 3
+                        }
+                        Anim {
+                            target: shake
+                            property: "x"
+                            to: Theme.spacing.md
+                            duration: Theme.anim.fast / 2
+                        }
+                        Anim {
+                            target: shake
+                            property: "x"
+                            to: -Theme.spacing.sm
+                            duration: Theme.anim.fast / 2
+                        }
+                        Anim {
+                            target: shake
+                            property: "x"
+                            to: 0
+                            duration: Theme.anim.fast / 3
+                        }
+                    }
+
+                    Elevation {
+                        target: box
+                        level: Theme.elevation.popup
+                    }
+
+                    StyledRect {
+                        id: box
+
+                        readonly property bool failed: Lock.message !== "" && !Lock.waiting
+
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        implicitHeight: password.implicitHeight + Theme.spacing.md * 2
+                        radius: Theme.radius.xl
+                        color: Theme.color.surface
+                        border.width: Theme.border.width
+                        border.color: failed ? Theme.alpha(Theme.color.danger, 0.7) : Theme.color.border
+
+                        Behavior on border.color {
+                            ColorAnim {}
+                        }
+
+                        TextField {
+                            id: password
+
+                            anchors.fill: parent
+                            anchors.margins: Theme.spacing.md
+                            placeholder: Lock.prompt
+                            password: !Lock.responseVisible
+                            enabled: Lock.secure && !Lock.waiting
+                            sensitive: true
+                            onEnabledChanged: {
+                                if (enabled)
+                                    input.forceActiveFocus();
+                            }
+                            onAccepted: {
+                                const response = text;
+                                text = "";
+                                Lock.submit(response);
+                            }
+                        }
+                    }
+
+                    Connections {
+                        target: Lock
+
+                        function onMessageChanged(): void {
+                            if (Lock.message !== "")
+                                shakeAnim.restart();
+                        }
                     }
                 }
 
                 StyledText {
                     Layout.fillWidth: true
                     horizontalAlignment: Text.AlignHCenter
-                    color: Theme.color.danger
+                    color: Lock.waiting ? Theme.color.textMuted : Theme.color.danger
                     text: Lock.waiting ? qsTr("Authenticating…") : Lock.message
                     wrapMode: Text.Wrap
                 }

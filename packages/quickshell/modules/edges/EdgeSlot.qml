@@ -39,7 +39,10 @@ Item {
     readonly property bool hovered: stripHover.hovered || pillHover.hovered
     readonly property bool preview: previewRequested && hasPill && !screenBusy && !Lock.locked
     readonly property bool landingOnPill: preview || (retiring && target !== "")
-    readonly property int geometryDuration: expanded || retiring ? Theme.anim.slow : Theme.anim.normal
+    // Opening glides on the emphasized curve; closing is quicker, so the
+    // panel gets out of the way, and lands softly on the pill or the edge.
+    readonly property int geometryDuration: expanded ? Theme.anim.slow : retiring ? Theme.anim.exit : Theme.anim.normal
+    readonly property list<real> geometryCurve: expanded ? Theme.anim.curves.emphasized : Theme.anim.curves.standard
 
     readonly property Item strip: stripArea
     readonly property Item corridor: preview ? hoverArea : null
@@ -247,7 +250,7 @@ Item {
 
     Timer {
         id: retireTimer
-        interval: Theme.anim.slow
+        interval: Theme.anim.exit
         onTriggered: root.finishClosing()
     }
 
@@ -285,8 +288,18 @@ Item {
         }
     }
 
+    // The pill floats a little above the desktop; an open panel floats higher.
+    Elevation {
+        target: morph
+        level: root.expanded || root.retiring ? Theme.elevation.panel : Theme.elevation.pill
+        visible: morph.shown && Theme.elevation.enabled
+    }
+
     StyledRect {
         id: morph
+
+        // Something is on screen: a pill, or a panel opening or closing.
+        readonly property bool shown: root.expanded || root.retiring || root.preview
 
         x: root.expanded ? root.panelX : root.horizontal || root.landingOnPill ? root.pillX : root.offscreen(root.width, root.pillW)
         y: root.expanded ? root.panelY : !root.horizontal || root.landingOnPill ? root.pillY : root.offscreen(root.height, root.pillH)
@@ -296,11 +309,12 @@ Item {
         color: root.expanded ? root.panel?.background ?? Theme.color.background : Theme.color.surface
         clip: true
 
-        Behavior on x { Anim { duration: root.geometryDuration } }
-        Behavior on y { Anim { duration: root.geometryDuration } }
-        Behavior on width { Anim { duration: root.geometryDuration } }
-        Behavior on height { Anim { duration: root.geometryDuration } }
-        Behavior on radius { Anim { duration: root.geometryDuration } }
+        Behavior on x { Anim { duration: root.geometryDuration; curve: root.geometryCurve } }
+        Behavior on y { Anim { duration: root.geometryDuration; curve: root.geometryCurve } }
+        Behavior on width { Anim { duration: root.geometryDuration; curve: root.geometryCurve } }
+        Behavior on height { Anim { duration: root.geometryDuration; curve: root.geometryCurve } }
+        Behavior on radius { Anim { duration: root.geometryDuration; curve: root.geometryCurve } }
+        Behavior on color { ColorAnim { duration: root.geometryDuration } }
 
         MouseArea {
             anchors.fill: parent
@@ -371,11 +385,29 @@ Item {
             y: root.panelY - morph.y
             width: root.panelW
             height: root.panelH
-            opacity: root.contentReady ? 1 : 0
+            // Fade the content in while the surface is still growing, so the
+            // panel reveals itself rather than appearing after a pause; it
+            // takes input only once the morph has finished.
+            opacity: root.expanded ? 1 : 0
+            scale: root.expanded ? 1 : 0.97
             visible: opacity > 0 || root.contentReady
             enabled: root.contentReady
 
-            Behavior on opacity { Anim { duration: Theme.anim.fast } }
+            Behavior on opacity {
+                SequentialAnimation {
+                    PauseAnimation { duration: root.expanded ? Theme.anim.slow * 0.3 : 0 }
+                    Anim {
+                        duration: root.expanded ? Theme.anim.slow * 0.7 : Theme.anim.fast
+                        curve: root.expanded ? Theme.anim.curves.standardDecel : Theme.anim.curves.standardAccel
+                    }
+                }
+            }
+            Behavior on scale {
+                Anim {
+                    duration: root.expanded ? Theme.anim.slow : Theme.anim.exit
+                    curve: root.expanded ? Theme.anim.curves.emphasizedDecel : Theme.anim.curves.standardAccel
+                }
+            }
 
             Loader {
                 id: panelLoader
@@ -393,6 +425,16 @@ Item {
             opacity: 0
             enabled: root.expanded && !root.contentReady && (root.panel?.acceptsOpeningInput ?? false)
             onAccepted: root.openingInputAccepted = true
+        }
+
+        // Hairline edge, drawn above the content so full-bleed panels keep it.
+        Rectangle {
+            anchors.fill: parent
+            radius: morph.radius
+            color: "transparent"
+            border.width: Theme.border.width
+            border.color: Theme.border.color
+            z: 10
         }
     }
 
