@@ -88,6 +88,18 @@ StyledWindow {
         Region {
             item: oskSwipeRight
         }
+        Region {
+            item: overviewCorner
+        }
+        // Leave niri's 1×1 hot corner pixel to niri: an overlay surface over
+        // it would stop the mouse hot corner from opening the overview.
+        Region {
+            x: 0
+            y: 0
+            width: overviewCorner.width > 0 ? 1 : 0
+            height: overviewCorner.width > 0 ? 1 : 0
+            intersection: Intersection.Subtract
+        }
     }
 
     Item {
@@ -181,6 +193,34 @@ StyledWindow {
 
         x: Math.min(win.width, win.oskGapEnd)
         width: Math.max(0, win.width - x)
+    }
+
+    // The touchscreen's version of niri's top-left hot corner: a swipe out
+    // of the corner (any direction into the screen) toggles the overview.
+    // Touch only; the mouse keeps niri's own hot corner.
+    Item {
+        id: overviewCorner
+
+        readonly property bool armed: Config.edges.cornerOverviewSwipe && !win.open && !Lock.locked
+
+        width: armed ? Config.edges.cornerSize : 0
+        height: width
+
+        DragHandler {
+            target: null
+            acceptedDevices: PointerDevice.TouchScreen
+            // Each swipe toggles once, however far the finger goes after.
+            property bool fired: false
+
+            onActiveChanged: fired = false
+            onActiveTranslationChanged: {
+                const t = activeTranslation;
+                if (active && !fired && Math.hypot(t.x, t.y) > Config.edges.cornerSwipeDistance) {
+                    fired = true;
+                    Niri.action("ToggleOverview");
+                }
+            }
+        }
     }
 
     component OskSwipeZone: Item {

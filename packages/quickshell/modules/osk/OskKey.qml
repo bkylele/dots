@@ -7,7 +7,7 @@ import "layouts.js" as Layouts
 
 // One key. Character keys type on release, so a long press can open the
 // accent popup instead; Backspace and the arrows act on press and repeat while
-// held. Holding the space bar turns it into a cursor trackpad. A TapHandler
+// held. Dragging along the space bar moves the cursor instead. A TapHandler
 // (not a MouseArea) per key lets several fingers type at once.
 StyledRect {
     id: root
@@ -22,7 +22,8 @@ StyledRect {
     readonly property string character: fixedChar !== "" ? fixedChar : Osk.shifted ? spec.shifted : spec.text
     readonly property bool repeats: ["backspace", "left", "right", "up", "down"].includes(type)
     readonly property var alts: type === "char" && fixedChar === "" ? (Layouts.alts[spec.text.toLowerCase()] ?? []) : []
-    readonly property bool active: (type === "shift" && Osk.shiftMode > 0) || (type === "ctrl" && Osk.ctrl) || (type === "alt" && Osk.alt) || (type === "super" && Osk.logo) || trackpad
+    readonly property bool isModifier: ["shift", "ctrl", "alt", "super"].includes(type)
+    readonly property bool active: (type === "shift" && (Osk.shiftMode > 0 || Osk.shiftHeld)) || (type === "ctrl" && Osk.ctrlOn) || (type === "alt" && Osk.altOn) || (type === "super" && Osk.logoOn) || trackpad
     readonly property bool pressed: tap.pressed
     property bool held: false
     // Keys of the accent popup; the one under the finger is the selected accent.
@@ -30,7 +31,7 @@ StyledRect {
     readonly property bool pressing: pressed || (held && Osk.popupAnchor === root)
     readonly property real pressScale: 0.94
 
-    // Space bar held: finger travel moves the cursor (see trackpadMove()).
+    // Space bar dragged: finger travel moves the cursor (see trackpadMove()).
     property bool trackpad: false
     property point trackpadOrigin
     property int sentX: 0
@@ -46,7 +47,7 @@ StyledRect {
         right: "arrow_right",
         up: "arrow_up",
         down: "arrow_down",
-        super: "microsoft_windows"
+        super: "linux"
     })
     readonly property var labels: ({
         esc: "Esc",
@@ -126,6 +127,9 @@ StyledRect {
         longPressThreshold: 3600
 
         onPressedChanged: {
+            // Modifiers work held down as well as tapped (see Osk.holdMod()).
+            if (root.isModifier)
+                Osk.holdMod(root.type, pressed);
             if (pressed) {
                 root.held = false;
                 if (root.fixedChar === "" && Osk.popupAnchor && Osk.popupAnchor !== root)
@@ -134,8 +138,12 @@ StyledRect {
                     root.act();
                     repeatTimer.interval = Config.osk.repeatDelay;
                     repeatTimer.start();
-                } else if (root.alts.length > 0 || root.type === "space") {
+                } else if (root.alts.length > 0) {
                     holdTimer.start();
+                } else if (root.type === "space") {
+                    root.trackpadOrigin = point.pressPosition;
+                    root.sentX = 0;
+                    root.sentY = 0;
                 }
             } else {
                 holdTimer.stop();
@@ -143,11 +151,27 @@ StyledRect {
                 root.trackpad = false;
             }
         }
+        // Space bar, like Gboard: a tap types a space on release, but once the
+        // finger has travelled one cursor step it becomes a trackpad straight
+        // away, and the release then types nothing.
         onPointChanged: {
-            if (root.trackpad)
-                root.trackpadMove(point.position);
+            if (root.type !== "space" || !pressed)
+                return;
+            if (!root.trackpad) {
+                const dx = Math.abs(point.position.x - root.trackpadOrigin.x);
+                const dy = Math.abs(point.position.y - root.trackpadOrigin.y);
+                if (dx < Config.osk.cursorStepX && dy < Config.osk.cursorStepY)
+                    return;
+                root.trackpad = true;
+                root.held = true;
+            }
+            root.trackpadMove(point.position);
         }
         onTapped: {
+            // A modifier held while another key was typed was a hold, not a
+            // tap: don't latch it as well.
+            if (root.isModifier && Osk.heldModUsed(root.type))
+                return;
             if (!root.repeats && !root.held)
                 root.act();
         }
@@ -159,19 +183,12 @@ StyledRect {
         interval: Config.osk.longPressDelay
         onTriggered: {
             root.held = true;
-            if (root.type === "space") {
-                root.trackpadOrigin = tap.point.position;
-                root.sentX = 0;
-                root.sentY = 0;
-                root.trackpad = true;
-            } else {
-                Osk.openPopup(root, root.alts.map(a => Osk.shifted ? a.toUpperCase() : a));
-            }
+            Osk.openPopup(root, root.alts.map(a => Osk.shifted ? a.toUpperCase() : a));
         }
     }
 
     // Sends one arrow key per cursorStepX / cursorStepY of travel from where
-    // the hold began, catching up (or backing off) to the finger's position.
+    // the finger went down, catching up (or backing off) to its position.
     function trackpadMove(pos: point): void {
         const stepsX = Math.trunc((pos.x - trackpadOrigin.x) / Config.osk.cursorStepX);
         const stepsY = Math.trunc((pos.y - trackpadOrigin.y) / Config.osk.cursorStepY);

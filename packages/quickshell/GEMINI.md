@@ -377,9 +377,11 @@ renders nothing.
 - The OSK surface keeps `WlrKeyboardFocus.None`, so the focused window still receives the keys wtype types. Never give it focus.
 - Keys are injected with `wtype -k <keysym>` through one queued `Process` in `services/Osk.qml`, so fast taps keep their order. Characters go as keysyms (`U<hex>` for non-alphanumerics), so the result doesn't depend on the xkb layout.
 - Keys use a `TapHandler` each, not `MouseArea`/`StateLayer`, so several fingers can type at once.
+- Modifier keys (Shift, Ctrl, Alt, Super) report press/release to `Osk.holdMod()`: held, they apply to every key typed meanwhile and their release does nothing; with no key typed in between, the release is a tap and latches as before. Capitals go to wtype as `U<hex>` too, because `wtype -k` matches keysym names case-insensitively (`-k H` types `h`).
 - It must never open on its own (no tablet-mode or text-field detection): only the swipe or IPC.
 - The swipe zone is two pieces, either side of the bottom slot's strip and pill (plus `swipeGapMargin`), so the bottom pill's own swipe never opens the keyboard.
-- Holding the space bar turns it into a trackpad: its TapHandler uses `ReleaseWithinBounds` so it keeps the finger off the key, and `Osk.moveCursor` sends plain arrows without using up the Ctrl/Alt/Super latches.
+- Dragging the space bar moves the cursor: once the finger travels one `cursorStepX`/`cursorStepY` from where it went down, the key turns into a trackpad and the release types nothing. A tap types a space. Its TapHandler uses `ReleaseWithinBounds` so it keeps the finger off the key, and `Osk.moveCursor` sends plain arrows without using up the Ctrl/Alt/Super latches.
+- Keys with a latched Ctrl/Alt/Super go through a persistent `dotool` (uinput) instead of wtype: niri sends virtual-keyboard (wtype) input straight to the focused client and never matches it against its binds. dotool runs while the OSK is visible; if it exits (no /dev/uinput access), combos fall back to wtype until the next `show()`.
 
 ## Testing
 

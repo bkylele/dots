@@ -4,16 +4,18 @@
   quickshell,
   makeWrapper,
   wtype,
+  dotool,
   curl,
   dconf,
   coreutils,
   procps,
 }:
 let
-  # Programs the shell runs: wtype (on-screen keyboard), curl (weather, sun
+  # Programs the shell runs: wtype and dotool (on-screen keyboard), curl (weather, sun
   # location), dconf (desktop light/dark sync), df/ps (resource monitor).
   runtimePath = lib.makeBinPath [
     wtype
+    dotool
     curl
     dconf
     coreutils

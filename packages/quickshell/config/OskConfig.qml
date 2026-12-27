@@ -40,8 +40,9 @@ QtObject {
     property int repeatDelay: 400
     property int repeatInterval: 60
 
-    // Hold the space bar, then drag, to move the cursor like a trackpad: one
-    // arrow key per step of finger travel, in pixels.
+    // Drag along the space bar to move the cursor (a tap still types a space):
+    // one arrow key per step of finger travel, in pixels. The first step is
+    // also how far the finger must move before a press stops being a tap.
     property int cursorStepX: 16
     property int cursorStepY: 36
 }

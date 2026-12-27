@@ -62,6 +62,9 @@
     networkmanager.enable = true;
   };
   hardware.bluetooth.enable = true;
+  # /dev/uinput for the quickshell on-screen keyboard: its Ctrl/Alt/Super
+  # combos go through dotool so niri keybinds see them.
+  hardware.uinput.enable = true;
 
   i18n.defaultLocale = "en_US.UTF-8";
 
@@ -89,6 +92,7 @@
     extraGroups = [
       "wheel"
       "networkmanager"
+      "uinput"
     ];
   };
 

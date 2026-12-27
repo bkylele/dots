@@ -46,10 +46,15 @@ touchscreen, or with `qs ipc call osk toggle`. It never opens on its own. The
 key in its bottom-right corner hides it. Keys are typed with `wtype`, which
 `default.nix` puts on the wrapper's PATH. Long-press a key with a dot for
 accents, and double-tap Shift for caps lock. Ctrl, Super and Alt sit on the
-bottom row and latch for the next key. Hold the space bar and drag to move the
-cursor. Swiping up from the middle of the bottom edge, where the bottom pill
-sits, opens that pill's panel instead of the keyboard. Options live in
-`config/OskConfig.qml`, set through an `osk { ... }` block in `Config.qml`.
+bottom row. Tap one to latch it for the next key, or hold it while typing
+other keys, as on a real keyboard. Combos are sent with `dotool`
+through `/dev/uinput`, so niri's keybinds see them. That needs
+`hardware.uinput.enable` and the `uinput` group; without it, combos still
+reach apps but not niri. Tap the space bar for a space, or drag along it to
+move the cursor. Swiping up from the middle of the bottom edge, where the
+bottom pill sits, opens that pill's panel instead of the keyboard. Options
+live in `config/OskConfig.qml`, set through an `osk { ... }` block in
+`Config.qml`.
 
 See [GEMINI.md](GEMINI.md) for configuration and development notes.
 
