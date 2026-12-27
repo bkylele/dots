@@ -197,10 +197,8 @@
     xournalpp
     zathura
     luciole
-    # stremio-linux-shell # fix
-    # losange # stremio, need to wrap
     xwayland-satellite
-    adw-gtk3 # GTK 3 theme matching libadwaita, light and dark (quickshell theme sync)
+    mpv
     vial
     vesktop
     slack
