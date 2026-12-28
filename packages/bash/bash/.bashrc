@@ -24,7 +24,7 @@ alias bashconf='cd $PKGSDIR/bash && vi bash/.bashrc && source bash/.bashrc && cd
 alias viconf='cd $PKGSDIR/nvim/ && vi init.lua && cd -'
 alias nixconf='cd ~/dots/ && vi ~/dots/hosts/buggy/configuration.nix && cd -'
 
-alias nixs='nh os switch ~/dots/#buggy -j7'
+alias nixs='git -C ~/dots pull --ff-only && nh os switch ~/dots/#buggy -j7'
 alias nixservs='nh os switch ~/dots/#wapol --target-host brian@wapol -j7'
 
 eval "$(fzf --bash)"
