@@ -8,14 +8,18 @@
   imports = [
     ./hardware-configuration.nix
     ../../modules/nixos/surface.nix
-    ../../modules/nixos/surface-ov5693-front-camera.nix
+    # ../../modules/nixos/surface-ov5693-front-camera.nix
   ];
 
   nix = {
-    settings.experimental-features = [
-      "nix-command"
-      "flakes"
-    ];
+    settings = {
+      experimental-features = [
+        "nix-command"
+        "flakes"
+      ];
+      extra-substituters = [ "https://buggy.cachix.org" ];
+      extra-trusted-public-keys = [ "buggy.cachix.org-1:x3f2nqXgkRjhvJUHKyMfGbW323wP1izWH2emTMv+DQM=" ];
+    }
     optimise.automatic = true;
     gc = {
       automatic = true;
@@ -26,16 +30,9 @@
 
   system.autoUpgrade = {
     enable = true;
-    flake = "../../flake.nix";
+    flake = "github:bkylele/dots#buggy";
+    dates = "daily";
     operation = "boot";
-    flags = [
-        "--print-build-logs"
-        "--commit-lock-file"
-        "--max-jobs 1"
-        "--cores 1"
-    ];
-    dates = "weekly";
-    randomizedDelaySec = "1d";
   };
 
   boot.loader = {
@@ -47,6 +44,7 @@
       efiSupport = true;
       device = "nodev";
     };
+    systemd-boot.configurationLimit = 50;
   };
 
   # Sized to match RAM (16 GiB) so a full hibernation image always fits.
@@ -202,6 +200,7 @@
     vial
     vesktop
     slack
+    libcamera
     zoom-us
   ];
 
