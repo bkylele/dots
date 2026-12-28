@@ -19,7 +19,7 @@
       ];
       extra-substituters = [ "https://buggy.cachix.org" ];
       extra-trusted-public-keys = [ "buggy.cachix.org-1:x3f2nqXgkRjhvJUHKyMfGbW323wP1izWH2emTMv+DQM=" ];
-    }
+    };
     optimise.automatic = true;
     gc = {
       automatic = true;
