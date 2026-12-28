@@ -17,6 +17,10 @@
       nixos-hardware,
       ...
     }@inputs:
+    let
+      eachSystem = nixpkgs.lib.genAttrs nixpkgs.lib.systems.flakeExposed;
+      pkgsFor = system: import nixpkgs { inherit system; };
+    in
     {
 
       nixosConfigurations = {
@@ -39,10 +43,18 @@
         };
       };
 
-      packages.x86_64-linux =
+      templates = {
+        default = {
+          path = ./templates/default;
+          description = "useful flake template";
+        };
+      };
+
+      packages = eachSystem (
+        system:
         let
           pkgs = import nixpkgs {
-            system = "x86_64-linux";
+            inherit system;
             config.allowUnfree = true;
           };
         in
@@ -55,23 +67,21 @@
           niri = pkgs.callPackage ./packages/niri { };
           claude = pkgs.callPackage ./packages/claude { };
           codex = pkgs.callPackage ./packages/codex { };
-        };
+        }
+      );
 
-      templates = {
-        default = {
-          path = ./templates/default;
-          description = "useful flake template";
-        };
-      };
-
-      devShells.x86_64-linux.default =
+      devShells = eachSystem (
+        system:
         let
-          pkgs = import nixpkgs { system = "x86_64-linux"; };
+          pkgs = import nixpkgs { inherit system; };
         in
-        pkgs.mkShell {
-          packages = with pkgs; [
-            nixfmt
-          ];
-        };
+        {
+          default = pkgs.mkShell {
+            packages = with pkgs; [
+              nixfmt
+            ];
+          };
+        }
+      );
     };
 }
