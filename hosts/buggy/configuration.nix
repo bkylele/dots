@@ -44,7 +44,6 @@
       efiSupport = true;
       device = "nodev";
     };
-    systemd-boot.configurationLimit = 50;
   };
 
   # Sized to match RAM (16 GiB) so a full hibernation image always fits.

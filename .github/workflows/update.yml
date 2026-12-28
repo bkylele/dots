@@ -7,6 +7,9 @@ on:
 permissions:
   contents: write           # lets it commit flake.lock
 
+concurrency:
+  group: update-flake
+
 env:
   KERNEL: ".#nixosConfigurations.buggy.config.boot.kernelPackages.kernel^*"
 
