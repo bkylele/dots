@@ -17,6 +17,13 @@
   ;; other options are `always', and `ask-dir'.
   (setopt treesit-auto-install-grammar 'ask)
 
+  ;; Install grammars to ~/.local/share/emacs/tree-sitter instead of the
+  ;; read-only Nix store: the load path is where auto-install puts them, and
+  ;; the history is the default `treesit-install-language-grammar' offers.
+  (make-directory "~/.local/share/emacs/tree-sitter/" t)
+  (setopt treesit-extra-load-path '("~/.local/share/emacs/tree-sitter"))
+  (setq treesit--install-language-grammar-out-dir-history '("~/.local/share/emacs/tree-sitter"))
+
   :hook
   ;; Auto parenthesis matching
   ((prog-mode . electric-pair-mode)))
@@ -63,7 +70,15 @@
 
 (use-package direnv
   :config
-  (direnv-mode))
+  (direnv-mode)
+  ;; A tree-sitter mode asks to install a missing grammar while the file is
+  ;; still being opened, before direnv has loaded that project's environment
+  ;; (it updates after the command, for the buffer in the window). Load it
+  ;; first, so the build finds the C compiler from the project's flake.
+  (define-advice treesit-ensure-installed (:before (lang) direnv)
+    (unless (or (treesit-language-available-p lang)
+                (file-remote-p default-directory))
+      (direnv-update-directory-environment default-directory))))
 
 (use-package eglot
   ;; Configure hooks to automatically turn-on eglot for selected modes
@@ -113,27 +128,6 @@
   ;; candidate you select
   (setf (alist-get ?. avy-dispatch-alist) 'bedrock/avy-action-embark))
 
-; (use-package eglot
-;   :hook
-;   (
-;    ;; (eglot-managed-mode . fly-make-mode)
-;    (eglot-managed-mode . company-mode)
-;    (eglot-managed-mode . eldoc-box-hover-mode)
-;    )
-;   :config
-;   (add-to-list 'eglot-server-programs
-; 	       '(java-mode . ("jdtls"))
-; 	       '(rust-mode . ("rust-analyzer")))
-
-	;  (setq eglot-autoshutdown t
-	; eglot-send-changes-idle-time 0.2
-	; eglot-ignored-server-capabilities '(:documentFormattingProvider)))
-
-; ;; Add hooks for each programming language
-; (add-hook 'java-mode-hook 'eglot-ensure)
-; (add-hook 'rust-mode-hook 'eglot-ensure)
-
-
 ;;;
 ;;; Theme and appearance
 ;;;
@@ -172,34 +166,18 @@
   :config
   (vertico-mode))
 
-(use-package transient
-  :config
-  (transient-define-prefix tab-bar-transient ()
-    "tab-bar menu"
-    [["creation"
-      ("t" "new tab" tab-bar-new-tab)
-      ("n" "next command in new tab" other-tab-prefix)]
-     ["movement"
-      ("j" "jump to tab" tab-switch)
-      ("h" "move left" tab-previous :transient t)
-      ("l" "move right" tab-next :transient t)]]
-    [["management"
-      ;; ("r" "rename tab" tab-rename)
-      ("d" "rename tab" tab-close)
-      ("u" "rename tab" tab-undo)]]
-    [[""
-      ("q" "done" transient-quit-one)]]))
+(use-package inhibit-mouse
+  :custom
+  ;; Disable highlighting of clickable text such as URLs and hyperlinks when
+  ;; hovered by the mouse pointer.
+  (inhibit-mouse-adjust-mouse-highlight t)
 
-;; (use-package vte
-;;   :ensure t)
+  ;; Disables the use of tooltips (show-help-function) during mouse events.
+  (inhibit-mouse-adjust-show-help-function t)
 
-; (use-package org
-;   :config
-;   (setq org-agenda-files '("~/dox/org/")))
-
-; (use-package org-bullets
-;   :ensure t)
-
-; (add-hook 'org-mode-hook (lambda () (org-bullets-mode 1)))
+  :init
+  (if (daemonp)
+      (add-hook 'server-after-make-frame-hook #'inhibit-mouse-mode)
+    (inhibit-mouse-mode 1)))
 
 (provide 'config-packages)

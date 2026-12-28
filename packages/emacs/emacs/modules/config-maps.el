@@ -1,7 +1,9 @@
 ;;; config-maps.el --- Keymaps -*- lexical-binding: t -*-
 
 (keymap-set minibuffer-local-map "C-w" #'backward-kill-word)
+(keymap-global-set "C-." 'embark-act)
 
+;; Evil maps
 (define-key evil-motion-state-map (kbd "K") 'nil)
 
 (define-key evil-normal-state-map (kbd "u") 'evil-undo)
@@ -21,8 +23,8 @@
 (evil-define-key 'normal 'global (kbd "<leader>f") 'avy-goto-char-timer)
 (evil-define-key 'normal 'global (kbd "<leader>b") 'consult-buffer)
 (evil-define-key 'normal 'global (kbd "<leader>u") 'undo-tree-visualize)
-(evil-define-key 'normal 'global (kbd "<leader>a") 'embark-act)
-(evil-define-key 'normal 'global (kbd "<leader>t") 'tab-bar-transient)
 (evil-define-key 'normal 'global (kbd "<leader>g") 'magit-status)
+(evil-define-key 'normal 'global (kbd "<leader>a") 'embark-act)
+
 
 (provide 'config-maps)

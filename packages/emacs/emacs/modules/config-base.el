@@ -54,8 +54,6 @@
 (setopt bookmark-save-flag 1)           ; save on every change, not only on exit
 (make-directory "~/.local/state/emacs/" t)
 (setopt tramp-backup-directory-alist `(("." . "~/.local/state/emacs/backups/")))
-;; transient
-(setq undo-tree-history-directory-alist `(("." . "~/.local/state/emacs/undo-tree/")))
 
 ;; Save existing clipboard content to the kill ring---useful if you've
 ;; copied something from an external program and then kill some text

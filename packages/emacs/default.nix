@@ -3,6 +3,7 @@
   makeWrapper,
   lib,
   emacs-pgtk,
+  git,
 }:
 let
   emacsWithPlugins = emacs-pgtk.pkgs.withPackages (
@@ -18,11 +19,11 @@ let
       consult
       embark-consult
       embark
-      transient
       magit
       dashboard
       doom-modeline
       direnv
+      inhibit-mouse
 
       # language specific
       nix-mode
@@ -35,7 +36,12 @@ symlinkJoin {
   nativeBuildInputs = [ makeWrapper ];
   postBuild = ''
     wrapProgram $out/bin/emacs \
-      --add-flags "--init-directory=${./emacs}"
+      --add-flags "--init-directory=${./emacs}" \
+      --suffix PATH : ${
+        lib.makeBinPath [
+        git
+        ]
+      }
   '';
   meta.mainProgram = "emacs";
 }
