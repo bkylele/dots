@@ -39,7 +39,7 @@ symlinkJoin {
       --add-flags "--init-directory=${./emacs}" \
       --suffix PATH : ${
         lib.makeBinPath [
-        git
+          git
         ]
       }
   '';

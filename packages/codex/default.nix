@@ -51,14 +51,24 @@ let
     paths = tools;
   };
 
-  toolsClosure = closureInfo { rootPaths = [ toolsEnv codex cacert ]; };
+  toolsClosure = closureInfo {
+    rootPaths = [
+      toolsEnv
+      codex
+      cacert
+    ];
+  };
 in
 symlinkJoin {
   name = "codex";
   paths = [
     (writeShellApplication {
       name = "codex";
-      runtimeInputs = [ git coreutils gnused ];
+      runtimeInputs = [
+        git
+        coreutils
+        gnused
+      ];
       meta.mainProgram = "codex";
       text = ''
         cwd=$(pwd -P)
@@ -135,7 +145,8 @@ symlinkJoin {
         )
 
         exec ${bubblewrap}/bin/bwrap "''${bwrap_args[@]}" ${lib.getExe codex} "$@"
-      '';})
+      '';
+    })
     codex
   ];
 }

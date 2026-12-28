@@ -82,7 +82,7 @@
       TEMPLATES=dox
       PUBLICSHARE=dox
       PROJECTS=prjx
-    ''; 
+    '';
   };
 
   users.users.brian = {
@@ -187,7 +187,6 @@
     btop
     ripgrep
     fd
-    codex-acp
     gh
 
     qutebrowser

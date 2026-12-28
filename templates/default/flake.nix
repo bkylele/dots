@@ -10,7 +10,8 @@
       pkgsFor = system: import nixpkgs { inherit system; };
     in
     {
-      devShells = eachSystem (system:
+      devShells = eachSystem (
+        system:
         let
           pkgs = pkgsFor system;
         in

@@ -1,5 +1,9 @@
 { ... }:
 {
+  # nixos-hardware's "longterm" moved to 6.18, on which neither IPU6 camera
+  # streams (CSI-2 FIFO overflows). "stable" tracks the newer surface kernel.
+  hardware.microsoft-surface.kernelVersion = "stable";
+
   # pin control modules aren't loaded correctly for surface.
   # this fixes physical buttons not working
   boot.initrd.availableKernelModules = [ "pinctrl_tigerlake" ];

@@ -52,14 +52,24 @@ let
     paths = tools;
   };
 
-  toolsClosure = closureInfo { rootPaths = [ toolsEnv claude-code cacert ]; };
+  toolsClosure = closureInfo {
+    rootPaths = [
+      toolsEnv
+      claude-code
+      cacert
+    ];
+  };
 in
 symlinkJoin {
   name = "claude";
   paths = [
     (writeShellApplication {
       name = "claude";
-      runtimeInputs = [ git coreutils gnused ];
+      runtimeInputs = [
+        git
+        coreutils
+        gnused
+      ];
       meta.mainProgram = "claude";
       text = ''
         cwd=$(pwd -P)
@@ -143,7 +153,8 @@ symlinkJoin {
         )
 
         exec ${bubblewrap}/bin/bwrap "''${bwrap_args[@]}" ${lib.getExe claude-code} "$@"
-      '';})
+      '';
+    })
     claude-code
   ];
 }

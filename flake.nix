@@ -40,22 +40,22 @@
       };
 
       packages.x86_64-linux =
-      let
-        pkgs = import nixpkgs {
-          system = "x86_64-linux";
-          config.allowUnfree = true;
+        let
+          pkgs = import nixpkgs {
+            system = "x86_64-linux";
+            config.allowUnfree = true;
+          };
+        in
+        rec {
+          neovim = pkgs.callPackage ./packages/neovim { };
+          emacs = pkgs.callPackage ./packages/emacs { };
+          quickshell = pkgs.callPackage ./packages/quickshell { };
+          bash = pkgs.callPackage ./packages/bash { };
+          kitty = pkgs.callPackage ./packages/kitty { inherit bash; };
+          niri = pkgs.callPackage ./packages/niri { };
+          claude = pkgs.callPackage ./packages/claude { };
+          codex = pkgs.callPackage ./packages/codex { };
         };
-      in
-      rec {
-        neovim     = pkgs.callPackage ./packages/neovim      { };
-        emacs      = pkgs.callPackage ./packages/emacs       { };
-        quickshell = pkgs.callPackage ./packages/quickshell  { };
-        bash       = pkgs.callPackage ./packages/bash        { };
-        kitty      = pkgs.callPackage ./packages/kitty       { inherit bash; };
-        niri       = pkgs.callPackage ./packages/niri        { };
-        claude     = pkgs.callPackage ./packages/claude      { };
-        codex      = pkgs.callPackage ./packages/codex       { };
-      };
 
       templates = {
         default = {
