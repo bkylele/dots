@@ -42,18 +42,20 @@
 ;;; === System ===
 
 ;; No littering!
-(setopt backup-directory-alist `(("." . "~/.local/state/emacs/backups")))
-(setopt auto-save-list-file-prefix "~/.local/state/emacs/auto-save-list/.saves-")
+(setopt backup-directory-alist `(("." . "~/.local/share/emacs/backups")))
+(setopt auto-save-list-file-prefix "~/.local/share/emacs/auto-save-list/.saves-")
 ;; #file# auto-saves and .#file lock files (the trailing t uniquifies by full path)
-(make-directory "~/.local/state/emacs/auto-saves/" t)
-(make-directory "~/.local/state/emacs/locks/" t)
-(setopt auto-save-file-name-transforms `((".*" "~/.local/state/emacs/auto-saves/" t)))
-(setopt lock-file-name-transforms `((".*" "~/.local/state/emacs/locks/" t)))
+(make-directory "~/.local/share/emacs/auto-saves/" t)
+(make-directory "~/.local/share/emacs/locks/" t)
+(setopt auto-save-file-name-transforms `((".*" "~/.local/share/emacs/auto-saves/" t)))
+(setopt lock-file-name-transforms `((".*" "~/.local/share/emacs/locks/" t)))
 (setopt recentf-save-file "~/.local/state/emacs/recentf.eld")
 (setopt bookmark-default-file "~/.local/state/emacs/bookmarks")
 (setopt bookmark-save-flag 1)           ; save on every change, not only on exit
 (make-directory "~/.local/state/emacs/" t)
-(setopt tramp-backup-directory-alist `(("." . "~/.local/state/emacs/backups/")))
+(setopt tramp-backup-directory-alist `(("." . "~/.local/share/emacs/backups/")))
+;; .file.~undo-tree~ persistent undo history; without this it is written next to each file
+(setq undo-tree-history-directory-alist `(("." . "~/.local/share/emacs/undo-tree/")))
 
 ;; Save existing clipboard content to the kill ring---useful if you've
 ;; copied something from an external program and then kill some text

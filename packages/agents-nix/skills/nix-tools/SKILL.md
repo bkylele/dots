@@ -37,6 +37,8 @@ nix shell nixpkgs#{coreutils,gnugrep,git} -c bash -c 'git log --oneline | head -
 
 - Each shell command starts from the bare environment, so wrap every one.
 - Do related work in one `nix shell` rather than one per tool.
+- Pass `--quiet` (`nix shell --quiet nixpkgs#...`) to hide the list of downloads,
+  which can be long enough to get your real output truncated.
 - For scripts with awkward quoting, use a heredoc:
 
 ```bash
@@ -51,6 +53,51 @@ EOF
 
 The first use of a package downloads it; after that it is cached.
 
+## Tools that behave differently than you expect
+
+**Commands that read stdin swallow heredoc scripts.** In `bash <<'EOF'`, stdin
+is the script itself. A command that reads stdin eats the remaining lines, which
+then silently never run. Under `bash -c` the same command can hang instead.
+
+- `rg`: always give it a path, `rg TODO .`. Without one it searches the current
+  directory only if stdin is not a pipe or file; otherwise it searches stdin.
+- `grep`, `sed`, `cat`, `wc`, `jq`, `xargs`, `python3` and `node` read stdin
+  when given no file (or, for the last two, no script or `-c`/`-e`).
+- For anything else that might read it, such as `ssh`, add `</dev/null`.
+
+**`rg` and `fd` skip hidden and gitignored files**, so they miss `.github/`. Add
+`--hidden -g '!.git'` to `rg`, or `-H -E .git` to `fd`. To include ignored files
+too, add `--no-ignore`. `grep -r` and `find` skip nothing.
+
+**`git` cannot reach SSH remotes.** `~/.ssh` is not in the sandbox, so fetch,
+pull and push fail on `git@...` remotes, even with `nixpkgs#openssh`. Public
+repos can be read over `https://`. `gh` is not logged in either. Ask the user to
+push. Local git works, but pass `-m` to `git commit`, as there is no usable editor.
+
+**`tar` needs the compressor as well**: add `gzip`, `xz`, `bzip2` or `zstd`.
+
+**`python3` has no pip or third-party packages**, and listing
+`python3Packages.foo` in `nix shell` does not make it importable. Use:
+
+```bash
+nix shell --impure --expr 'with import (builtins.getFlake "nixpkgs") {}; python3.withPackages (p: [ p.requests ])' -c python3 script.py
+```
+
+**`gcc` does not find libraries added with `nix shell`.** Use a dev shell, which
+sets the include and link paths (and already has `gcc` and `make`):
+
+```bash
+nix develop --impure --expr 'with import (builtins.getFlake "nixpkgs") {}; mkShell { packages = [ zlib ]; }' -c gcc main.c -lz
+```
+
+**Prebuilt, dynamically linked binaries do not run**, such as those from pip, npm
+or a release download. They fail with "required file not found", because there is
+no `/lib64` loader. Get the tool
+from nixpkgs instead.
+
+**`ps` sees only this sandbox**, not the user's other processes or services.
+`timeout` is in `coreutils`, so it is missing outside `nix shell` too.
+
 ## Package names
 
 | Commands | Package |
@@ -61,6 +108,8 @@ The first use of a package downloads it; after that it is cached.
 | diff cmp / patch | `diffutils` / `gnupatch` |
 | rg / fd | `ripgrep` / `fd` |
 | tar / gzip / unzip | `gnutar` / `gzip` / `unzip` |
+| xz / bzip2 / zstd | `xz` / `bzip2` / `zstd` |
+| ssh | `openssh` |
 | ps top | `procps` |
 | git curl jq make gcc | `git` `curl` `jq` `gnumake` `gcc` |
 | python / node | `python3` / `nodejs` |
