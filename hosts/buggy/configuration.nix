@@ -8,7 +8,6 @@
   imports = [
     ./hardware-configuration.nix
     ../../modules/nixos/surface.nix
-    ../../modules/nixos/surface-ov5693-front-camera.nix
     ../../modules/nixos/pykeepass-fix.nix
   ];
 
@@ -199,7 +198,6 @@
     vial
     vesktop
     slack
-    libcamera
     zoom-us
   ];
 

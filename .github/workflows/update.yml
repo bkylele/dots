@@ -12,10 +12,6 @@ concurrency:
 
 env:
   KERNEL: ".#nixosConfigurations.buggy.config.boot.kernelPackages.kernel^*"
-  # Patched front-camera driver, plus its prepared build tree (part of the
-  # system closure via system.extraDependencies).
-  CAMERA: ".#nixosConfigurations.buggy.config.system.build.ov5693-surface"
-  CAMERA_HEADERS: ".#nixosConfigurations.buggy.config.system.build.ov5693-surface.buildHeaders"
 
 jobs:
   update:
@@ -39,9 +35,6 @@ jobs:
 
       - name: Build kernel
         run: nix build --no-link --print-out-paths "$KERNEL" >> "$RUNNER_TEMP/paths"
-
-      - name: Build camera driver
-        run: nix build --no-link --print-out-paths "$CAMERA" "$CAMERA_HEADERS" >> "$RUNNER_TEMP/paths"
 
       - name: Push to Cachix
         env:
