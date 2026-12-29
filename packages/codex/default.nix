@@ -2,62 +2,15 @@
   lib,
   writeShellApplication,
   symlinkJoin,
-  buildEnv,
-  closureInfo,
-  cacert,
+  callPackage,
   codex,
   bubblewrap,
-  bashInteractive,
   coreutils,
-  findutils,
-  gnugrep,
-  gnused,
-  gawk,
-  gnutar,
-  gzip,
-  diffutils,
-  patch,
-  less,
-  which,
   git,
-  ripgrep,
-  fd,
-  curl,
-  jq,
+  nixpkgs,
 }:
 let
-  tools = [
-    bashInteractive
-    coreutils
-    findutils
-    gnugrep
-    gnused
-    gawk
-    gnutar
-    gzip
-    diffutils
-    patch
-    less
-    which
-    git
-    ripgrep
-    fd
-    curl
-    jq
-  ];
-
-  toolsEnv = buildEnv {
-    name = "codex-sandbox-tools";
-    paths = tools;
-  };
-
-  toolsClosure = closureInfo {
-    rootPaths = [
-      toolsEnv
-      codex
-      cacert
-    ];
-  };
+  agentsNix = callPackage ../agents-nix { inherit nixpkgs; };
 in
 symlinkJoin {
   name = "codex";
@@ -67,7 +20,6 @@ symlinkJoin {
       runtimeInputs = [
         git
         coreutils
-        gnused
       ];
       meta.mainProgram = "codex";
       text = ''
@@ -92,8 +44,6 @@ symlinkJoin {
         --dev /dev
         --proc /proc
         --tmpfs /tmp
-        --symlink ${bashInteractive}/bin/bash /bin/sh
-        --symlink ${coreutils}/bin/env /usr/bin/env
         --ro-bind-try /etc/passwd /etc/passwd
         --ro-bind-try /etc/hosts /etc/hosts
         --ro-bind-try /etc/resolv.conf /etc/resolv.conf
@@ -106,10 +56,7 @@ symlinkJoin {
         mkdir -p "$config_dir"
         bwrap_args+=(--bind "$config_dir" "$config_dir")
 
-        # Tools
-        while IFS= read -r p; do
-            bwrap_args+=(--ro-bind-try "$p" "$p")
-        done < ${toolsClosure}/store-paths
+        ${agentsNix.bwrapArgs codex}
 
         # Read-only git identity
         for f in "$HOME/.gitconfig" "$HOME/.config/git"; do
@@ -137,14 +84,19 @@ symlinkJoin {
 
         bwrap_args+=(
         --setenv HOME "$HOME"
-        --setenv PATH ${toolsEnv}/bin
-        --setenv SHELL ${bashInteractive}/bin/bash
+        --ro-bind ${agentsNix.skills} "$HOME/.agents/skills"
         --setenv USER "$(id -un)"
         --setenv CODEX_HOME "$config_dir"
-        --setenv SSL_CERT_FILE ${cacert}/etc/ssl/certs/ca-bundle.crt
         )
 
-        exec ${bubblewrap}/bin/bwrap "''${bwrap_args[@]}" ${lib.getExe codex} "$@"
+        # In workspace-write mode codex sandboxes its commands a second time.
+        # Nix needs the shared store and the network from in there.
+        codex_args=(
+        -c "sandbox_workspace_write.writable_roots=[\"$nix_root\"]"
+        -c sandbox_workspace_write.network_access=true
+        )
+
+        exec ${bubblewrap}/bin/bwrap "''${bwrap_args[@]}" ${lib.getExe codex} "''${codex_args[@]}" "$@"
       '';
     })
     codex

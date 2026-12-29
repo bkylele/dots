@@ -2,63 +2,15 @@
   lib,
   writeShellApplication,
   symlinkJoin,
-  buildEnv,
-  closureInfo,
-  cacert,
+  callPackage,
   claude-code,
   bubblewrap,
-  bashInteractive,
   coreutils,
-  findutils,
-  gnugrep,
-  gnused,
-  gawk,
-  gnutar,
-  gzip,
-  diffutils,
-  patch,
-  less,
-  which,
   git,
-  ripgrep,
-  fd,
-  curl,
-  jq,
-  nix,
+  nixpkgs,
 }:
 let
-  tools = [
-    bashInteractive
-    coreutils
-    findutils
-    gnugrep
-    gnused
-    gawk
-    gnutar
-    gzip
-    diffutils
-    patch
-    less
-    which
-    git
-    ripgrep
-    fd
-    curl
-    jq
-  ];
-
-  toolsEnv = buildEnv {
-    name = "claude-sandbox-tools";
-    paths = tools;
-  };
-
-  toolsClosure = closureInfo {
-    rootPaths = [
-      toolsEnv
-      claude-code
-      cacert
-    ];
-  };
+  agentsNix = callPackage ../agents-nix { inherit nixpkgs; };
 in
 symlinkJoin {
   name = "claude";
@@ -68,7 +20,6 @@ symlinkJoin {
       runtimeInputs = [
         git
         coreutils
-        gnused
       ];
       meta.mainProgram = "claude";
       text = ''
@@ -93,12 +44,9 @@ symlinkJoin {
         --dev /dev
         --proc /proc
         --tmpfs /tmp
-        --symlink ${bashInteractive}/bin/bash /bin/sh
-        --symlink ${coreutils}/bin/env /usr/bin/env
         --ro-bind-try /etc/passwd /etc/passwd
         --ro-bind-try /etc/hosts /etc/hosts
         --ro-bind-try /etc/resolv.conf /etc/resolv.conf
-        --ro-bind-try /nix /nix
         --bind "$root" "$root"
         --chdir "$cwd"
         )
@@ -108,10 +56,7 @@ symlinkJoin {
         mkdir -p "$config_dir"
         bwrap_args+=(--bind "$config_dir" "$config_dir")
 
-        # Tools
-        while IFS= read -r p; do
-            bwrap_args+=(--ro-bind-try "$p" "$p")
-        done < ${toolsClosure}/store-paths
+        ${agentsNix.bwrapArgs claude-code}
 
         # Read-only git identity
         for f in "$HOME/.gitconfig" "$HOME/.config/git"; do
@@ -140,16 +85,11 @@ symlinkJoin {
 
         bwrap_args+=(
         --setenv HOME "$HOME"
-        --setenv PATH ${toolsEnv}/bin
-        --setenv SHELL ${bashInteractive}/bin/bash
-        --setenv NIX_REMOTE daemon
-        --setenv NIX_CONFIG "experimental-features = nix-command flakes"
-        --setenv PATH ${nix}/bin:${toolsEnv}/bin
+        --ro-bind ${agentsNix.skills} /etc/claude-code/.claude/skills
         --setenv USER "$(id -un)"
         --setenv CLAUDE_CONFIG_DIR "$config_dir"
         --setenv DISABLE_AUTOUPDATER 1
-        --setenv SSL_CERT_FILE ${cacert}/etc/ssl/certs/ca-bundle.crt
-        --setenv NODE_EXTRA_CA_CERTS ${cacert}/etc/ssl/certs/ca-bundle.crt
+        --setenv NODE_EXTRA_CA_CERTS /etc/ssl/certs/ca-bundle.crt
         )
 
         exec ${bubblewrap}/bin/bwrap "''${bwrap_args[@]}" ${lib.getExe claude-code} "$@"

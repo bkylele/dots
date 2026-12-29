@@ -65,8 +65,8 @@
           bash = pkgs.callPackage ./packages/bash { };
           kitty = pkgs.callPackage ./packages/kitty { inherit bash; };
           niri = pkgs.callPackage ./packages/niri { };
-          claude = pkgs.callPackage ./packages/claude { };
-          codex = pkgs.callPackage ./packages/codex { };
+          claude = pkgs.callPackage ./packages/claude { inherit nixpkgs; };
+          codex = pkgs.callPackage ./packages/codex { inherit nixpkgs; };
         }
       );
 
